@@ -15,20 +15,31 @@
     "lucide-react": "^0.356.0",
     "next": "^14.2.35",
     "openai": "^4.57.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+     "react": "18.2.0",
+ "react-dom": "18.2.0",
     "stripe": "^20.0.0"
   },
   "devDependencies": {
-    "@types/node": "^20.19.27",
+    "@types/node": "^18.19.0",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.23",
-    "eslint": "^8",
+    "eslint": "^9.39.2",
     "eslint-config-next": "^16.1.2",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.19",
     "typescript": "^5",
     "vitest": "^4.0.17"
-  }
+    
+  },
+  "engines": {
+  "node": "18.x"
+},"overrides": {
+  "react": "18.2.0",
+  "react-dom": "18.2.0"
+}
+
+
+  
+  
 }
