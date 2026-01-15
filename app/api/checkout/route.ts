@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-export const runtime = "nodejs"; // 🔑 heel belangrijk
+export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  // ⬇️ Clerk PAS hier importeren
-  const { clerkClient, auth } = await import("@clerk/nextjs/server");
+  // ✅ Clerk LAZY import (build-safe)
+  const { auth, clerkClient } = await import("@clerk/nextjs/server");
 
+  // ✅ userId correct ophalen
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
+  // ✅ Stripe
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
   const session = await stripe.checkout.sessions.create({
