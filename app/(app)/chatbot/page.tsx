@@ -32,17 +32,19 @@ type ChatMessage = {
 };
 
 export default function ChatbotPage() {
-  const { Free } = usePlan();
+  const { isPro, isUltra } = usePlan();
+  const isFree = !isPro && !isUltra;
+
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [loading, setLoading] = useState(false);  
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const stored = sessionStorage.getItem("deeptone_input");
     if (stored && !input) {
       setInput(stored);
     }
-  }, []);
+  }, [input]);
 
   async function sendMessage() {
     if (!input.trim()) return;
@@ -63,8 +65,9 @@ export default function ChatbotPage() {
 
       let assistantText = "";
 
-      if (Free) {
-        assistantText = data.summary || "Ik heb je bericht geanalyseerd.";
+      if (isFree) {
+        assistantText =
+          data.summary || "Ik heb je bericht geanalyseerd.";
       } else {
         assistantText =
           `Samenvatting:\n${data.summary ?? "-"}\n\n` +
@@ -76,6 +79,7 @@ export default function ChatbotPage() {
         ...prev,
         { role: "assistant", content: assistantText },
       ]);
+
       logConversation("chatbot", input, data);
       sessionStorage.removeItem("deeptone_input");
     } catch {
@@ -91,7 +95,9 @@ export default function ChatbotPage() {
     }
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  function handleKeyDown(
+    e: React.KeyboardEvent<HTMLTextAreaElement>
+  ) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
@@ -116,7 +122,8 @@ export default function ChatbotPage() {
               </p>
             </div>
           </div>
-          {Free && (
+
+          {isFree && (
             <span className="text-[10px] rounded-full px-2 py-1 bg-slate-800 text-slate-300 border border-slate-600">
               Free mode · alleen basis samenvatting
             </span>
@@ -138,7 +145,9 @@ export default function ChatbotPage() {
             <div
               key={idx}
               className={`flex ${
-                m.role === "user" ? "justify-end" : "justify-start"
+                m.role === "user"
+                  ? "justify-end"
+                  : "justify-start"
               }`}
             >
               <div
