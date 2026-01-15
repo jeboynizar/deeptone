@@ -7,7 +7,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET!, {
 });
 
 export async function POST() {
-  const { userId } = auth();
+ const authData = await auth();
+const userId = authData.userId;
+
   if (!userId) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 });
 
   // Simpel: Portal zonder customer lookup (beste is: stripeCustomerId opslaan in Clerk metadata)

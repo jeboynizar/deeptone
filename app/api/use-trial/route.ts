@@ -2,14 +2,17 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  const { userId } = auth();
+  const authData = await auth();
+  const userId = authData.userId;
+
   if (!userId) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
   const { feature } = await req.json();
 
-  await clerkClient.users.updateUserMetadata(userId, {
+  const client = await clerkClient();
+  await client.users.updateUserMetadata(userId, {
     publicMetadata: {
       trials: {
         [feature]: true,

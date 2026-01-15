@@ -7,7 +7,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET!, {
 });
 
 export async function POST() {
-  const { userId } = await auth();
+  const authData = await auth();
+const userId = authData.userId;
+
   if (!userId) return NextResponse.json({ error: "Not logged in" }, { status: 401 });
 
   const client = await (clerkClient as any)();

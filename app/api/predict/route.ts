@@ -3,7 +3,9 @@ import { auth } from "@clerk/nextjs/server";
 import { openai } from "@/lib/openai";
 
 export async function POST(req: Request) {
-  const { userId } = await auth();
+ const authData = await auth();
+const userId = authData.userId;
+
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { conversation } = await req.json();

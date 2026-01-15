@@ -14,7 +14,9 @@ const PRICE_IDS = {
 type Plan = keyof typeof PRICE_IDS;
 
 export async function POST(req: Request) {
-  const { userId } = auth();
+const authData = await auth();
+const userId = authData.userId;
+
   if (!userId) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 });
 
   const { plan } = (await req.json()) as { plan: Plan };

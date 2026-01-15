@@ -1,36 +1,47 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { headers } from "next/headers";
 import { clerkClient } from "@clerk/nextjs/server";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET!, {
-  apiVersion: "2023-10-16" as any,
-});
+export const runtime = "nodejs"; // 🔑 heel belangrijk
 
 export async function POST(req: Request) {
-  const body = await req.text();
-  const sig = headers().get("stripe-signature");
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-  if (!sig) return NextResponse.json({ error: "Missing signature" }, { status: 400 });
+  const body = await req.text();
+  const sig = req.headers.get("stripe-signature");
+
+  if (!sig) {
+    return NextResponse.json({ error: "Missing signature" }, { status: 400 });
+  }
 
   let event: Stripe.Event;
+
   try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
+    event = stripe.webhooks.constructEvent(
+      body,
+      sig,
+      process.env.STRIPE_WEBHOOK_SECRET!
+    );
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  if (event.type === "checkout.session.completed") {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const userId = session.metadata?.userId;
-    const plan = session.metadata?.plan;
+  if (
+    event.type === "customer.subscription.created" ||
+    event.type === "customer.subscription.updated"
+  ) {
+    const subscription = event.data.object as Stripe.Subscription;
 
-    if (userId && plan) {
-      await clerkClient.users.updateUser(userId, {
+    const userId = subscription.metadata?.userId;
+    const plan = subscription.metadata?.plan;
+
+    if (typeof userId === "string" && typeof plan === "string") {
+      const client = await clerkClient();
+      await client.users.updateUser(userId, {
         publicMetadata: { plan },
       });
     }
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ received: true });
 }
