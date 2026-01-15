@@ -3,7 +3,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Inter } from "next/font/google";
 
-
+export const runtime = "nodejs";
 
 const inter = Inter({ subsets: ["latin"] });
 
