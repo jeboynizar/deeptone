@@ -18,12 +18,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="nl">
-        <body className={inter.className}>
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="nl">
+      <body className="bg-slate-950 text-slate-100">
+        {children}
+      </body>
+    </html>
   );
 }
