@@ -5,6 +5,8 @@ import PageShell from "@/components/pageshell";
 import { useRouter } from "next/navigation";
 import InfoHelp from "@/components/InfoHelp";
 
+export const dynamic = "force-dynamic";
+
 export default function AnalyzePage() {
   const [text, setText] = useState("");
   const [result, setResult] = useState<any>(null);

@@ -8,6 +8,9 @@ import InfoHelp from "@/components/InfoHelp";
 import { registerRun } from "@/lib/feedback";
 import FeedbackModal from "@/components/FeedbackModal";
 
+export const dynamic = "force-dynamic";
+
+
 const STORAGE_KEY = "deeptone_conversations";
 const INPUT_KEY = "deeptone_input";
 

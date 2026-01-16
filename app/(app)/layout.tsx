@@ -2,6 +2,7 @@ import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
 import GlowWrapper from "@/components/GlowWrapper";
 import { SignedIn, UserButton } from "@clerk/nextjs";
+export const dynamic = "force-dynamic";
 
 export default function AppLayout({
   children,

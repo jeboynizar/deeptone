@@ -7,6 +7,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import { registerRun } from "@/lib/feedback";
 import { saveConversation } from "@/lib/conversations";
 
+export const dynamic = "force-dynamic";
 
 
 type TimelineResult = {

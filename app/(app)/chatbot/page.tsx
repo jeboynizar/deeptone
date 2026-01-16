@@ -3,6 +3,9 @@
 import { useState, useEffect } from "react";
 import { usePlan } from "@/lib/plan";
 
+export const dynamic = "force-dynamic";
+
+
 function logConversation(
   tool: string,
   input: string,

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useUser, SignInButton } from "@clerk/nextjs";
 import PageShell from "@/components/pageshell";
 
+export const dynamic = "force-dynamic";
+
 const DISCOUNT_CODE = "DEEPTONE20";
 const DISCOUNT_FACTOR = 0.8;
 

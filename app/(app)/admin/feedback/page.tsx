@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+export const dynamic = "force-dynamic";
+
+
 export default function AdminFeedbackPage() {
   const [feedback, setFeedback] = useState<any[]>([]);
 

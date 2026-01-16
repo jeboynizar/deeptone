@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/pageshell";
 
+export const dynamic = "force-dynamic";
+
+
 const STORAGE_KEY = "deeptone_conversations";
 
 type Conversation = {
