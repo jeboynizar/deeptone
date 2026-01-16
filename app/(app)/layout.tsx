@@ -1,14 +1,23 @@
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
 import GlowWrapper from "@/components/GlowWrapper";
 import { SignedIn, UserButton } from "@clerk/nextjs";
-export const dynamic = "force-dynamic";
 
-export default function AppLayout({
+export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { userId } = await auth();
+
+  // 🔒 AUTH GATE
+  if (!userId) {
+    redirect("/sign-in");
+  }
+
   return (
     <div className="min-h-screen flex bg-slate-950 text-slate-100">
       {/* DESKTOP SIDEBAR */}
