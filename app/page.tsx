@@ -1,12 +1,11 @@
-// app/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
 import DisclaimerModal from "@/components/DisclaimerModal";
 
 export default function StartPage() {
-  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [ready, setReady] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
 
   useEffect(() => {
     const accepted = localStorage.getItem("deeptone_disclaimer");
@@ -20,8 +19,23 @@ export default function StartPage() {
   if (!ready) return null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
-      {/* jouw content */}
+    <div className="min-h-screen flex items-center justify-center">
+      <button
+        onClick={() => setShowDisclaimer(true)}
+        className="px-6 py-4 bg-blue-600 rounded-xl"
+      >
+        Start nu
+      </button>
+
+      {showDisclaimer && (
+        <DisclaimerModal
+          onAcceptAction={() => {
+            localStorage.setItem("deeptone_disclaimer", "true");
+            window.location.href = "/analyze";
+          }}
+          onCloseAction={() => setShowDisclaimer(false)}
+        />
+      )}
     </div>
   );
 }
