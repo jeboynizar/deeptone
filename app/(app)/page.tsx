@@ -1,21 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import DisclaimerModal from "@/components/DisclaimerModal";
 
 export default function HomePage() {
-  const [ready, setReady] = useState(false);
-
   useEffect(() => {
-    const accepted = localStorage.getItem("deeptone_disclaimer");
-    if (accepted === "true") {
+    if (localStorage.getItem("deeptone_disclaimer") === "true") {
       window.location.href = "/analyze";
-    } else {
-      setReady(true);
     }
   }, []);
-
-  if (!ready) return null;
 
   return (
     <main className="min-h-screen flex items-center justify-center">
