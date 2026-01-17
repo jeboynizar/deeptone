@@ -4,6 +4,22 @@ import { useState } from "react";
 import PageShell from "@/components/pageshell";
 import ResultBlock from "@/components/ResultBlock";
 import InfoHelp from "@/components/InfoHelp";
+import { NextResponse } from "next/server";
+export const runtime = "nodejs";
+
+
+export async function POST() {
+  return NextResponse.json({
+    ok: true,
+    result: {
+      core_issue: "Test OK",
+      signal: "API werkt",
+      best_next_tool: "rewrite",
+      why_this_tool: "Omdat dit een test is"
+    }
+  });
+}
+
 
 export default function AnalyzeClient() {
   const [text, setText] = useState("");
