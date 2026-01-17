@@ -7,7 +7,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="nl">
-      <body>{children}</body>
+      <body className="bg-slate-950 text-slate-100">
+        {children}
+      </body>
     </html>
   );
 }
