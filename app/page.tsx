@@ -1,9 +1,7 @@
-"use client";
-
-export default function Home() {
+export default function Page() {
   return (
-    <div style={{ color: "white", padding: 40 }}>
-      <h1>DeepTone werkt.</h1>
+    <div style={{ padding: 40, color: "white" }}>
+      <h1>HOME OK</h1>
     </div>
   );
 }
