@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import DisclaimerModal from "@/components/DisclaimerModal";
-
-export default function StartPage() {
-  return <StartPage />;
+export default function Home() {
+  return (
+    <div style={{ color: "white", padding: 40 }}>
+      <h1>DeepTone werkt.</h1>
+    </div>
+  );
 }
-
-
