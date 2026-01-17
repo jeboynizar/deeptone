@@ -1,5 +1,10 @@
-import StartPage from "./(app)/page";
+"use client";
 
-export default function Page() {
+import { useEffect, useState } from "react";
+import DisclaimerModal from "@/components/DisclaimerModal";
+
+export default function StartPage() {
   return <StartPage />;
 }
+
+
