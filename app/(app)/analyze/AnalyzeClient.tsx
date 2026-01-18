@@ -4,22 +4,6 @@ import { useState } from "react";
 import PageShell from "@/components/pageshell";
 import ResultBlock from "@/components/ResultBlock";
 import InfoHelp from "@/components/InfoHelp";
-import { NextResponse } from "next/server";
-export const runtime = "nodejs";
-
-
-export async function POST() {
-  return NextResponse.json({
-    ok: true,
-    result: {
-      core_issue: "Test OK",
-      signal: "API werkt",
-      best_next_tool: "rewrite",
-      why_this_tool: "Omdat dit een test is"
-    }
-  });
-}
-
 
 export default function AnalyzeClient() {
   const [text, setText] = useState("");
@@ -59,10 +43,7 @@ export default function AnalyzeClient() {
   }
 
   return (
-    <PageShell
-      title="Analyzer"
-      subtitle="Ontleed wat er écht wordt bedoeld"
-    >
+    <PageShell title="Analyzer" subtitle="Ontleed wat er écht wordt bedoeld">
       <div className="flex gap-6">
         {/* LEFT */}
         <div className="flex-1 space-y-4">
@@ -85,10 +66,9 @@ export default function AnalyzeClient() {
 
           {result && (
             <div className="mt-6 space-y-4">
-              <ResultBlock title="🧠 Analyse" text={result.analysis} />
-              <ResultBlock title="🎯 Intentie" text={result.intent} />
-              <ResultBlock title="⚠️ Manipulatie" text={result.manipulation} />
-              <ResultBlock title="💡 Advies" text={result.advice} />
+              <ResultBlock title="🧠 Kernprobleem" text={result.core_issue} />
+              <ResultBlock title="📡 Signaal" text={result.signal} />
+              <ResultBlock title="➡️ Volgende stap" text={result.why_this_tool} />
             </div>
           )}
         </div>
