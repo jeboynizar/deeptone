@@ -1,12 +1,7 @@
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
 import GlowWrapper from "@/components/GlowWrapper";
-import {
-  SignedIn,
-  SignedOut,
-  RedirectToSignIn,
-  UserButton,
-} from "@clerk/nextjs";
+import { SignedIn, SignedOut, RedirectToSignIn, UserButton } from "@clerk/nextjs";
 
 export default function AppLayout({
   children,
@@ -15,12 +10,10 @@ export default function AppLayout({
 }) {
   return (
     <>
-      {/* 🚫 NIET INGELOGD → DIRECT NAAR LOGIN */}
       <SignedOut>
         <RedirectToSignIn />
       </SignedOut>
 
-      {/* ✅ INGELOGD → APP */}
       <SignedIn>
         <div className="min-h-screen flex bg-slate-950 text-slate-100">
           <Sidebar />

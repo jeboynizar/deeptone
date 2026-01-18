@@ -1,4 +1,3 @@
-// app/layout.tsx
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 
@@ -9,7 +8,7 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="nl">
+      <html lang="en">
         <body className="bg-slate-950 text-slate-100">
           {children}
         </body>
