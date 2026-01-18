@@ -2,17 +2,40 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { auth } from "@clerk/nextjs/server";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET!, {
-  apiVersion: "2023-10-16" as any,
-});
+export const runtime = "nodejs";
 
 export async function POST() {
- const authData = await auth();
-const userId = authData.userId;
+  // ✅ Clerk (async!)
+  const { userId } = await auth();
+  if (!userId) {
+    return NextResponse.json(
+      { error: "Niet ingelogd" },
+      { status: 401 }
+    );
+  }
 
-  if (!userId) return NextResponse.json({ error: "Niet ingelogd" }, { status: 401 });
+  // ✅ Stripe key check (voorkomt build crash)
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  if (!stripeKey) {
+    return NextResponse.json(
+      { error: "Stripe secret key ontbreekt" },
+      { status: 500 }
+    );
+  }
 
-  // Simpel: Portal zonder customer lookup (beste is: stripeCustomerId opslaan in Clerk metadata)
-  // Voor nu: stuur user naar Stripe Customer Portal via customerId (later toevoegen)
-  return NextResponse.json({ error: "Portal: voeg stripeCustomerId toe in metadata" }, { status: 400 });
+  // ✅ Stripe LAZY init (runtime only)
+  const stripe = new Stripe(stripeKey);
+
+  try {
+    // later: customerId ophalen en portal session maken
+    return NextResponse.json(
+      { error: "Billing portal nog niet geconfigureerd" },
+      { status: 400 }
+    );
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Stripe error" },
+      { status: 500 }
+    );
+  }
 }
