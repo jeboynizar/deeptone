@@ -60,15 +60,7 @@ export default function DashboardPage() {
       subtitle="Je recente gesprekken en analyses"
       
     >
-      <button
-  onClick={() => {
-    localStorage.removeItem("deeptone_disclaimer");
-    window.location.href = "/";
-  }}
-  className="px-4 py-2 rounded-lg bg-red-500 text-white text-sm"
->
-  Reset startpagina
-</button>
+     
 
       {/* EMPTY STATE */}
       {items.length === 0 && (

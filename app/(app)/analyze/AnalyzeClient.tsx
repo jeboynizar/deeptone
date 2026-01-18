@@ -46,13 +46,27 @@ export default function AnalyzeClient() {
     <PageShell title="Analyzer" subtitle="Ontleed wat er écht wordt bedoeld">
       <div className="flex gap-6">
         {/* LEFT */}
-        <div className="flex-1 space-y-4">
-          <textarea
-            className="w-full h-40 bg-slate-900 border border-slate-800 rounded-xl p-4"
-            placeholder="📩 Plak hier het gesprek"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
+      <div className="w-full max-w-4xl mx-auto space-y-6">
+
+         <textarea
+  className="
+    w-full
+    min-h-[220px]
+    bg-slate-900
+    border border-slate-800
+    rounded-2xl
+    p-6
+    text-base
+    leading-relaxed
+    focus:outline-none
+    focus:ring-2
+    focus:ring-blue-600
+  "
+  placeholder="📩 Plak hier het gesprek dat je wilt analyseren"
+  value={text}
+  onChange={(e) => setText(e.target.value)}
+/>
+
 
           <button
             onClick={run}
