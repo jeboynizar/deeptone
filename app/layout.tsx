@@ -8,7 +8,7 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en">
+      <html lang="nl">
         <body className="bg-slate-950 text-slate-100">
           {children}
         </body>
