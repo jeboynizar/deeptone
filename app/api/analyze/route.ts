@@ -3,13 +3,14 @@ import OpenAI from "openai";
 
 export const runtime = "nodejs";
 
+export async function POST(req: Request) {
+  // jouw OpenAI logic
 
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
 });
 
-export async function POST(req: Request) {
   try {
     const body = await req.json();
     const text = body?.text;
