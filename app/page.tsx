@@ -99,12 +99,12 @@ export default function HomePage() {
 
           {/* CTA */}
           <div className="pt-8 flex flex-col sm:flex-row gap-4 items-start">
-            <button
-              onClick={() => setShowDisclaimer(true)}
-              className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition"
+            <a
+              href="/analyze"
+              className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition inline-block"
             >
               Start Analyzer
-            </button>
+            </a>
 
             <div className="text-slate-500 text-sm flex flex-col gap-1">
               <span className="font-semibold text-slate-400">Je krijgt:</span>
