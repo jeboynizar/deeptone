@@ -4,19 +4,34 @@ import { useEffect, useState } from "react";
 import DisclaimerModal from "@/components/DisclaimerModal";
 
 export default function HomePage() {
-  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [showDisclaimer, setShowDisclaimer] = useState(true);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const accepted = localStorage.getItem("deeptone_disclaimer");
     if (accepted === "true") {
-      window.location.href = "/analyze";
+      setShowDisclaimer(false);
+      setReady(true);
     } else {
       setReady(true);
     }
   }, []);
 
   if (!ready) return null;
+
+  if (showDisclaimer) {
+    return (
+      <DisclaimerModal
+        onAcceptAction={() => {
+          localStorage.setItem("deeptone_disclaimer", "true");
+          setShowDisclaimer(false);
+        }}
+        onCloseAction={() => {
+          setShowDisclaimer(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
@@ -45,11 +60,11 @@ export default function HomePage() {
             </h1>
 
             <p className="text-lg md:text-2xl text-slate-300 font-semibold max-w-3xl leading-relaxed">
-              DeepTone leest tussen de regels.
+              DeepTone analyseert wat er tussen de regels staat.
               <br />
-              Ziet manipulatie, spanning, macht.
+              Manipulatie, spanning, macht — alles wordt zichtbaar.
               <br />
-              Zegt wat je moet doen.
+              Je krijgt een duidelijke volgende stap.
             </p>
           </div>
 
@@ -59,7 +74,7 @@ export default function HomePage() {
                 "Waar was je?"
               </p>
               <p>
-                = Ik controleer wie jij bent.
+                = Ik controleer wie jij bent. Grenzen stellen.
               </p>
             </div>
 
@@ -68,7 +83,7 @@ export default function HomePage() {
                 "Je bent echt gevoelig."
               </p>
               <p>
-                = Ik draai schuld om, jij hebt het verkeerd.
+                = Schuld omdraaien. Dit is toxiciteit. Weerstaan.
               </p>
             </div>
 
@@ -77,7 +92,7 @@ export default function HomePage() {
                 "Iedereen doet dit."
               </p>
               <p>
-                = Je bent vreemd als je hier een grens stelt.
+                = Je bent raar als je hier tegen gaat. Blijf sterk.
               </p>
             </div>
           </div>
@@ -86,42 +101,32 @@ export default function HomePage() {
           <div className="pt-8 flex flex-col sm:flex-row gap-4 items-start">
             <button
               onClick={() => setShowDisclaimer(true)}
-              className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition transform hover:scale-105"
+              className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition"
             >
-              Analyseer je eerste gesprek
+              Start Analyzer
             </button>
 
             <div className="text-slate-500 text-sm flex flex-col gap-1">
-              <span className="font-semibold text-slate-400">Wat je krijgt:</span>
-              <span>✓ Wat er écht speelt</span>
-              <span>✓ Wat jij moet doen</span>
-              <span>✓ Hoe je wint</span>
+              <span className="font-semibold text-slate-400">Je krijgt:</span>
+              <span>✓ Harde analyse van wat speelt</span>
+              <span>✓ Duidelijke volgende stap</span>
+              <span>✓ Hoe je je positie sterker maakt</span>
             </div>
           </div>
 
-          {/* TRUST */}
-          <div className="pt-8 border-t border-slate-800">
-            <p className="text-xs text-slate-500 mb-3">
-              GEEN ACCOUNT • GEEN EMAIL • NIET OPGESLAGEN
+          {/* INFO */}
+          <div className="pt-8 border-t border-slate-800 space-y-3">
+            <p className="text-xs text-slate-500 font-semibold">
+              VEREIST INLOGGEN • PRIVÉ EN VEILIG
             </p>
-            <p className="text-sm text-slate-400 font-medium">
-              Alles wat je analyseert blijft privé.
+            <p className="text-sm text-slate-400">
+              Je kunt inloggen met je Google account of email.
               <br />
-              Jij bepaalt wat je doet ermee.
+              Alle analyses zijn versleuteld en alleen voor jou zichtbaar.
             </p>
           </div>
         </div>
       </div>
-
-      {showDisclaimer && (
-        <DisclaimerModal
-          onAcceptAction={() => {
-            localStorage.setItem("deeptone_disclaimer", "true");
-            window.location.href = "/analyze";
-          }}
-          onCloseAction={() => setShowDisclaimer(false)}
-        />
-      )}
     </div>
   );
 }
