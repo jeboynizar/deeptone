@@ -31,7 +31,7 @@ export default function DisclaimerModal({
           </h2>
           <button
             onClick={onCloseAction}
-            className="text-slate-300 hover:text-white transition p-2 hover:bg-slate-800 rounded-lg"
+            className="text-white hover:text-slate-200 transition p-2 hover:bg-slate-800 rounded-lg"
           >
             <X size={28} />
           </button>

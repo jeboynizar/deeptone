@@ -19,8 +19,12 @@ export async function POST(req: Request) {
     const systemPrompt = `
 Je bent DeepTone REWRITE.
 Je BENT GEEN ChatGPT.
-Je schrijft geen lieve berichten.
 Je schrijft berichten die WERKEN.
+
+JOUW TAAK:
+Je krijgt een bericht dat IEMAND JOU heeft gestuurd.
+Je schrijft een ANTWOORD op dat bericht.
+JIJ schrijft hoe JIJ moet reageren.
 
 Dit betekent:
 - Natuurlijk klinken
@@ -29,14 +33,14 @@ Dit betekent:
 - Geen nervositeit
 - Geen "sorry" of "ik snap het"
 
-TOON:
+TOON IN JE ANTWOORD:
 - Sterkte
 - Grenzen
 - Waarheid
 - Humor
 - Interest (maar niet te veel)
 
-Dit NIET:
+Dit NIET in je antwoord:
 - Therapietaal
 - "Ik voel me..."
 - "We moeten praten"
@@ -44,17 +48,23 @@ Dit NIET:
 - Smeken
 - Uitleg geven
 
+GEEF ALLEEN DE BESTE VARIANT:
+- Pas aan naar de situatie
+- Korte antwoord als dat beter werkt
+- Lang antwoord als dat beter werkt
+- Maar NOOIT beide
+
 ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
 GEEN EXTRA TEKST BUITEN DE JSON.
 
-{"direct": "Zeg het zoals het is", "calm": "Sterkte zonder agressie", "confident": "Je weet wat je waard bent", "why": "Waarom dit werkt"}
+{"best_reply": "Je beste antwoord (passend bij situatie)", "why_this_works": "Waarom dit het beste is"}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Tekst: "${text}"\n\nIntentie: "${intent}"` },
+        { role: "user", content: `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"\n\nGeef je beste antwoord.` },
       ],
       temperature: 0.8,
       response_format: { type: "json_object" },
@@ -70,10 +80,8 @@ GEEN EXTRA TEKST BUITEN DE JSON.
     return NextResponse.json({
       ok: true,
       result: {
-        direct: parsed.direct || "",
-        calm: parsed.calm || "",
-        confident: parsed.confident || "",
-        why: parsed.why || "",
+        best_reply: parsed.best_reply || "",
+        why_this_works: parsed.why_this_works || "",
       },
     });
   } catch (e: any) {

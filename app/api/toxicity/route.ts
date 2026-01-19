@@ -21,6 +21,11 @@ export async function POST(req: Request) {
 Je bent DeepTone TOXICITY.
 Je detecteert manipulatie, controle en grensoverschrijding.
 
+JOUW TAAK:
+Je krijgt een bericht dat IEMAND JOU heeft gestuurd.
+Je analyseert wat daar ECHT in speelt.
+Je schrijft het BESTE ANTWOORD.
+
 Dit is GEEN:
 - Diagnose
 - Therapie
@@ -30,7 +35,7 @@ Dit is GEEN:
 Dit IS:
 - Concreet zeggen wat je ziet
 - Waarschuwing voor wat dit betekent
-- Hoe je dit stopt
+- Hoe JIJ het BEST reageert
 
 DETECTEER:
 - Schuld omdraaien
@@ -42,17 +47,22 @@ DETECTEER:
 - Passief-agressief
 - Love bombing gevolgd door coldness
 
+EN SCHRIJF DAN:
+Jouw BESTE antwoord.
+Passend bij deze situatie.
+Korte of lange, wat werkt best.
+
 ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
 GEEN EXTRA TEKST BUITEN DE JSON.
 
-{"toxic_signals": "Wat je ziet", "hidden_dynamic": "Wat diegene probeert", "risk_if_you_ignore": "Wat je kwijtraakt", "how_to_handle_it": "Wat je doet"}
+{"toxic_signals": "Wat je ziet", "hidden_dynamic": "Wat diegene probeert", "risk_if_you_ignore": "Wat je kwijtraakt", "best_reply": "Je beste antwoord", "why_this_works": "Waarom dit werkt"}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: text },
+        { role: "user", content: `HUN BERICHT:\n"${text}"\n\nAnalyseer en geef je beste antwoord.` },
       ],
       temperature: 0.8,
       response_format: { type: "json_object" },
@@ -75,7 +85,8 @@ GEEN EXTRA TEKST BUITEN DE JSON.
         toxic_signals: parsed.toxic_signals || "",
         hidden_dynamic: parsed.hidden_dynamic || "",
         risk_if_you_ignore: parsed.risk_if_you_ignore || "",
-        how_to_handle_it: parsed.how_to_handle_it || "",
+        best_reply: parsed.best_reply || "",
+        why_this_works: parsed.why_this_works || "",
       },
     });
   } catch (e: any) {

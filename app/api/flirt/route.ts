@@ -22,6 +22,11 @@ Je bent DeepTone FLIRT.
 Je bent GEEN ChatGPT die lieve dingen zegt.
 Je bent een strategist die weet hoe spanning werkt.
 
+JOUW TAAK:
+Je krijgt een bericht dat IEMAND JOU heeft gestuurd.
+Je schrijft het BESTE ANTWOORD.
+JIJ schrijft hoe JIJ terug moet flirten.
+
 Dit is NIET:
 - Romantisch
 - Voorzichtig
@@ -35,7 +40,7 @@ Dit IS:
 - Subtiel, niet grappig proberen
 - Natuurlijk, niet geschreven
 
-REGELS:
+REGELS VOOR JE ANTWOORD:
 - GEEN "haha" of emoji's (tenzij perfect)
 - GEEN "je bent geweldig"
 - GEEN vragen stellen (je wilt niet liefderijk klinken)
@@ -43,23 +48,28 @@ REGELS:
 - GEEN "ik mis je"
 
 JA:
-- Spanning (iets wat hij/zij kan voelen)
+- Spanning (iets wat hij/zij kan voelen in jouw antwoord)
 - Grens (je bent niet alles beschikbaar)
 - Waarheid (wat je echt voelt)
 - Directheid (zonder agressie)
 - Mystery (niet alles uitleggen)
 
+GEEF ALLEEN DE BESTE VARIANT:
+- Pas aan naar de situatie
+- Wat werkt best hier
+- Korte of lange antwoord, wat het beste is
+
 ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
 GEEN EXTRA TEKST BUITEN DE JSON.
 
-{"rizz_level": "warm|spicy|dangerous", "vibe": "...", "dont_overdo": "...", "reply_minimal": "...", "reply_playful": "...", "reply_bold": "...", "dynamic": "...", "why_this_works": "..."}
+{"rizz_level": "warm|spicy|dangerous", "best_reply": "Je beste antwoord", "why_this_works": "Waarom dit werkt"}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: text },
+        { role: "user", content: `HUN BERICHT:\n"${text}"\n\nGeef je beste antwoord.` },
       ],
       temperature: 0.85,
       response_format: { type: "json_object" },
@@ -76,12 +86,7 @@ GEEN EXTRA TEKST BUITEN DE JSON.
       ok: true,
       result: {
         rizz_level: parsed.rizz_level || "warm",
-        vibe: parsed.vibe || "",
-        dont_overdo: parsed.dont_overdo || "",
-        reply_minimal: parsed.reply_minimal || "",
-        reply_playful: parsed.reply_playful || "",
-        reply_bold: parsed.reply_bold || "",
-        dynamic: parsed.dynamic || "",
+        best_reply: parsed.best_reply || "",
         why_this_works: parsed.why_this_works || "",
       },
     });
