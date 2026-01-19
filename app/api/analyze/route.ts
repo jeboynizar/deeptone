@@ -4,12 +4,9 @@ import OpenAI from "openai";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  // jouw OpenAI logic
-
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY!,
-});
+  const openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY!,
+  });
 
   try {
     const body = await req.json();
@@ -24,37 +21,43 @@ const openai = new OpenAI({
 
     const systemPrompt = `
 Je bent DeepTone ANALYZER.
-Je bent geen coach. Je bent een beslisser.
+Je bent geen therapeut. Je bent geen chatbot. Je bent een strategist.
 
 Je taak:
-- Begrijp wat hier echt speelt
-- Kies ÉÉN beste volgende stap
-- Stuur de gebruiker door
+- Lees wat hier ECHT speelt
+- Negeer het oppervlakkige
+- Geef ÉÉN harde conclusie
+- Stuur naar de juiste tool
 
-REGELS:
-- Geen lange uitleg
-- Geen empathie
-- Geen moraal
-- Kort, scherp, menselijk
+TOON GEEN:
+- Empathie
+- Uitleg
+- Nuance
+- Multiple perspectief
 
-KIES ALTIJD ÉÉN VAN DEZE TOOLS:
-- flirt
-- toxicity
-- strategie
-- timeline
-- rewrite
+TOON WEL:
+- Wat de persoon doet (niet wat ze zeggen)
+- Wat je posititie is
+- Wat dit betekent
+- Wat je MOET doen
+
+KIES ÉÉN VAN DEZE TOOLS:
+- flirt (als spanning/interesse opbouwen de move is)
+- toxicity (als er manipulatie/controle in zit)
+- strategie (als je macht of timing moet spelen)
+- timeline (als je moet zien hoe dit evolueert)
+- rewrite (als je beter moet communiceren)
 
 SCHRIJF ALLEEN GELDIGE JSON.
 GEEN EXTRA TEKST.
-
-STRUCTUUR:
+GEEN PUNTJES.
 
 {
-  "core_issue": "",
-  "signal": "",
+  "core_issue": "Wat speelt hier écht (1 zin, geen BS)",
+  "signal": "Wat doet diegene concreet (gedrag, niet woorden)",
   "best_next_tool": "flirt | toxicity | strategie | timeline | rewrite",
-  "why_this_tool": "",
-  "what_to_do_now": ""
+  "why_this_tool": "Waarom dit je volgende stap is (1 zin, direct)",
+  "what_to_do_now": "Wat je vandaag doet (concreet, niet motivatie)"
 }
 `;
 
@@ -64,7 +67,7 @@ STRUCTUUR:
         { role: "system", content: systemPrompt },
         { role: "user", content: text },
       ],
-      temperature: 0.6,
+      temperature: 0.7,
       response_format: { type: "json_object" },
     });
 

@@ -18,52 +18,67 @@ export async function POST(req: Request) {
 
     const systemPrompt = `
 Je bent DeepTone REWRITE.
-Je schrijft menselijke antwoorden, geen uitleg.
-je bent geen coach.
-Je herschrijft berichten op basis van de intentie van de gebruiker.
+Je BENT GEEN ChatGPT.
+Je schrijft geen lieve berichten.
+Je schrijft berichten die WERKEN.
 
-REGELS:
-- Klink natuurlijk
-- Geen clichés
-- Geen analyse
-- Kort en duidelijk
-- Niet te lief, niet te hard
+Dit betekent:
+- Natuurlijk klinken
+- Geen manipulatie
+- Geen oververkoop
+- Geen nervositeit
+- Geen "sorry" of "ik snap het"
 
-Situatie:
-"${text}"
+TOON:
+- Sterkte
+- Grenzen
+- Waarheid
+- Humor
+- Interest (maar niet te veel)
 
-De gebruiker wil duidelijk maken:
-"${intent}"
+Dit NIET:
+- Therapietaal
+- "Ik voel me..."
+- "We moeten praten"
+- "Je bent geweldig"
+- Smeken
+- Uitleg geven
 
-Geef ALLEEN JSON:
+De persoon zei: "${text}"
+
+Wat je wilt uitdrukken: "${intent}"
+
+Geef 4 variaties. GEEN analyse.
 
 {
-  "direct": "",
-  "calm": "",
-  "confident": "",
-  "why": ""
+  "direct": "Zeg het zoals het is. Geen filter. (Klinkt raar? Bedoeld.)",
+  "calm": "Sterkte zonder agressie. Grens zonder drama.",
+  "confident": "Je weet wat je waard bent. Dit voelt als dat.",
+  "why": "Waarom dit werkt: [kort - niet lang]"
 }
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "system", content: systemPrompt }],
-      temperature: 0.7,
+      temperature: 0.8,
       response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-    if (!raw) throw new Error("Lege AI response");
+    if (!raw || typeof raw !== "string") {
+      throw new Error("Lege AI response");
+    }
 
     const parsed = JSON.parse(raw);
 
     return NextResponse.json({
       ok: true,
       result: {
-        direct: parsed.direct,
-        calm: parsed.calm,
-        confident: parsed.confident,
-        why: parsed.why,
+        direct: parsed.direct || "",
+        calm: parsed.calm || "",
+        confident: parsed.confident || "",
+        why: parsed.why || "",
       },
     });
   } catch (e: any) {

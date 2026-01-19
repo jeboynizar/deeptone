@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const { situation } = await req.json();
 
-    if (!situation) {
+    if (!situation || typeof situation !== "string") {
       return NextResponse.json(
         { ok: false, error: "Situatie ontbreekt" },
         { status: 400 }
@@ -18,54 +18,69 @@ export async function POST(req: Request) {
 
     const systemPrompt = `
 Je bent DeepTone STRATEGIE.
-Je geeft GEEN therapie.
-Je geeft GEEN moraal.
-Je kiest ÉÉN beste zet.
-je moet gewoon de overhand krijgen in deze situatie.
+Je bent GEEN therapeut.
+Je bent GEEN moraalridder.
+Je bent een strategist.
+
+Je doet:
+- Zeg wat echt speelt (macht, niet gevoel)
+- Identifieer wat je OPMERKZAAM maakt
+- Geef ÉÉN beste zet
+- Zeg wat je niet doet
 
 DENK IN:
-- macht
-- timing
-- informatie
-- wie te vroeg beweegt verliest
+- Macht (wie heeft controle)
+- Timing (wie beweegt eerst verliest)
+- Informatie (wat je openbaart)
+- Frames (wie bepaalt het verhaal)
+- Handelen (niet praten)
 
+GEEN:
+- Meerdere opties
+- Empathie
+- Waarom diegene dit doet
+- Communicatietips
+- Compromissen
 
-REGELS:
+JA:
+- Dit is wat je doet
+- Dit is het risico
+- Dit is hoe je wint
 
-- Duidelijk
-- Menselijk
-- Geen empathie-zinnen
-- Geen meerdere opties
-
-Situatie:
-"${situation}"
-
-SCHRIJF ALLEEN JSON:
+Situatie: ${situation}
 
 {
-  "realDynamics": "",
-  "hiddenRisk": "",
-  "bestMoveNow": "",
-  "whatNotToDo": "",
-  "timingRule": ""
+  "realDynamics": "Wat ECHT speelt (macht, niet gevoelens)",
+  "hiddenRisk": "Wat je MIST als je afwacht",
+  "bestMoveNow": "Wat je VANDAAG doet (concreet, geen uitleg)",
+  "whatNotToDo": "De valkuil waar je NIET in trapt",
+  "timingRule": "Als je wilt winnen moet je weten: ..."
 }
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "system", content: systemPrompt }],
-      temperature: 0.7,
+      temperature: 0.8,
       response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-    if (!raw) throw new Error("Lege AI response");
+    if (!raw || typeof raw !== "string") {
+      throw new Error("Lege AI response");
+    }
 
     const parsed = JSON.parse(raw);
 
     return NextResponse.json({
       ok: true,
-      result: parsed,
+      result: {
+        realDynamics: parsed.realDynamics || "",
+        hiddenRisk: parsed.hiddenRisk || "",
+        bestMoveNow: parsed.bestMoveNow || "",
+        whatNotToDo: parsed.whatNotToDo || "",
+        timingRule: parsed.timingRule || "",
+      },
     });
   } catch (e: any) {
     return NextResponse.json(

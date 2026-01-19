@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
 });
@@ -9,50 +8,64 @@ const openai = new OpenAI({
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const text = body?.text;
+    const text = body.text || body.message || body.input || "";
 
-    if (typeof text !== "string" || text.trim().length < 2) {
+    if (!text || typeof text !== "string" || text.trim().length < 3) {
       return NextResponse.json(
-        { ok: false, error: "Tekst ontbreekt of is te kort" },
+        { ok: false, error: "Tekst ontbreekt" },
         { status: 400 }
       );
     }
 
     const systemPrompt = `
-Je bent GEEN flirtcoach.
-Je bent iemand met rust, zelfvertrouwen en weinig behoefte om indruk te maken.
+Je bent DeepTone FLIRT.
+Je bent GEEN ChatGPT die lieve dingen zegt.
+Je bent een strategist die weet hoe spanning werkt.
 
-JE SCHRIJFT ZOALS MENSEN ECHT APPEN:
-- Kort
-- Soms vaag
-- Soms droog
-- Soms speels
-- Nooit uitleggerig
-- Nooit netjes
-- Nooit AI-achtig
+Dit is NIET:
+- Romantisch
+- Voorzichtig
+- Inschattend
+- Gevoeelig
 
-GEEN:
-- metaforen
-- uitleg
-- coaching
-- analyses
-- perfecte zinnen
+Dit IS:
+- Spanning opbouwen
+- Interesse tonen zonder smeken
+- Hem/haar laten voelen dat JIJ de prijs bent
+- Subtiel, niet grappig proberen
+- Natuurlijk, niet geschreven
 
-ALS HET KLINKT ALS EEN QUOTE → FOUT  
-ALS HET KLINKT ALS EEN GEDACHTE → GOED
+REGELS:
+- GEEN "haha" of emoji's (tenzij perfect)
+- GEEN "je bent geweldig"
+- GEEN vragen stellen (je wilt niet liefderijk klinken)
+- GEEN uitleg
+- GEEN "ik mis je"
 
-SCHRIJF ALLEEN GELDIGE JSON.
-GEEN EXTRA TEKST.
+JA:
+- Spanning (iets wat hij/zij kan voelen)
+- Grens (je bent niet alles beschikbaar)
+- Waarheid (wat je echt voelt)
+- Directheid (zonder agressie)
+- Mystery (niet alles uitleggen)
 
-STRUCTUUR:
+Wat zij/hij stuurde: "${text}"
+
+Analyseer:
+1. Wat probeert diegene (aandacht? testing? liefde?)
+2. Waar zijn/haar grens is
+3. Hoe JOUW antwoord spanning maakt
+
+Geef 3 antwoorden van laag naar hoog risk.
 
 {
-  "rizz_level": "Low | Medium | High",
-  "vibe": "korte sfeerbeschrijving",
-  "dont_overdo": "1 korte waarschuwing",
-  "reply_minimal": "ultrakorte reactie",
-  "reply_playful": "iets speelser",
-  "reply_bold": "gedurfd, maar rustig"
+  "rizz_level": "warm | spicy | dangerous",
+  "vibe": "Wat je voelt (de emotie achter)",
+  "dont_overdo": "De valkuil waar je NIET in trapt",
+  "reply_minimal": "Subtiel en kalm. Laat diegene raden.",
+  "reply_playful": "Meer directheid. Laat spanning voelen.",
+  "reply_bold": "Alles op tafel. Dit voelt als winnen.",
+  "dynamic": "Wat dit doet in de conversatie (bijv. spanning, interesse, afstand)"
 }
 `;
 
