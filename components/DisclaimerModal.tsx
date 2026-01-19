@@ -227,7 +227,7 @@ export default function DisclaimerModal({
               onChange={(e) => setAccepted(e.target.checked)}
               className="w-5 h-5 rounded bg-slate-800 border border-slate-600 cursor-pointer"
             />
-            <span className="text-sm">
+            <span className="text-sm white font-medium">
               Ik heb de gebruikersovereenkomst gelezen en ga akkoord
             </span>
           </label>
