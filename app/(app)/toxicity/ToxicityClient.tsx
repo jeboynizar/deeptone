@@ -6,6 +6,8 @@ import InfoHelp from "@/components/InfoHelp";
 import FeedbackModal from "@/components/FeedbackModal";
 import { registerRun } from "@/lib/feedback";
 import { saveConversation } from "@/lib/conversations";
+import InfoHelpFloating from "@/components/InfoHelpFloating";
+
 
 export default function ToxicityPage() {
   const [text, setText] = useState("");
@@ -62,7 +64,7 @@ export default function ToxicityPage() {
           {/* INPUT */}
           <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
             <textarea
-              className="w-full min-h-[180px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+              className="w-full min-h-[180px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40"
               placeholder="📩 Plak het bericht of gesprek waar je aan twijfelt…"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -71,13 +73,16 @@ export default function ToxicityPage() {
             <button
               onClick={run}
               disabled={loading || !canRun}
-              className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 font-semibold disabled:opacity-40"
+              className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 font-semibold disabled:opacity-40 transition"
             >
               {loading ? "Analyseert…" : "Analyseer toxicity"}
             </button>
 
-            {error && (
-              <p className="text-sm text-red-400">{error}</p>
+            {error && <p className="text-sm text-red-400">{error}</p>}
+            {!canRun && text.length > 0 && (
+              <p className="text-xs text-slate-500">
+                Plak meer tekst voor betere analyse
+              </p>
             )}
           </div>
 
@@ -90,28 +95,44 @@ export default function ToxicityPage() {
           <InfoHelp>
             <p className="font-semibold mb-2">Wat doet Toxicity?</p>
             <p>
-              Deze tool laat zien of iets
-              manipulatief, controlerend
-              of grensoverschrijdend is —
-              ook als het subtiel gebeurt.
+              Herkent manipulatie, controle
+              en grensoverschrijdingen —
+              ook subtiel.
             </p>
 
-            <p className="font-semibold mt-4 mb-1">Gebruik dit bij:</p>
+            <p className="font-semibold mt-4 mb-1">Let op:</p>
             <p className="text-sm">
-              Schuld omdraaien,
-              gaslighting,
-              druk zetten,
-              passief-agressieve berichten.
+              Schuld omdraaien, gaslighting,
+              passief-agressief, druk zetten.
             </p>
 
             <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
             <p className="italic text-sm">
-              “Je bent altijd zo gevoelig.
-              Iedereen doet dit gewoon.”
+              "Je bent altijd zo gevoelig.
+              Iedereen doet dit."
             </p>
           </InfoHelp>
         </div>
       </div>
+
+      <InfoHelpFloating>
+        <InfoHelp>
+          <p className="font-semibold mb-1">Wat doet deze tool?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Toxicity herkent manipulatie en verborgen druk.
+          </p>
+
+          <p className="font-semibold mb-1">Wat plak je hier?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Een bericht waar je een slecht gevoel bij hebt.
+          </p>
+
+          <p className="font-semibold mb-1">Voorbeeld</p>
+          <p className="text-sm italic text-slate-400">
+            "Je bent echt te gevoelig, iedereen doet dit."
+          </p>
+        </InfoHelp>
+      </InfoHelpFloating>
 
       {showFeedback && (
         <FeedbackModal
@@ -137,7 +158,7 @@ function Block({
       <h3 className="text-sm font-semibold text-slate-400 mb-2">
         {title}
       </h3>
-      <p className="text-sm text-slate-100 leading-relaxed">
+      <p className="text-base text-white leading-relaxed">
         {children}
       </p>
     </div>
@@ -159,11 +180,11 @@ function ToxicityResultView({ result }: { result: any }) {
         {result.risk_if_you_ignore}
       </Block>
 
-      <div className="rounded-2xl border border-red-500 bg-red-600/20 p-5">
+      <div className="rounded-2xl border-2 border-red-500/40 bg-red-600/10 p-5">
         <h3 className="text-sm font-semibold text-red-300 mb-2">
           Hoe hiermee omgaan
         </h3>
-        <p className="text-base font-semibold text-white">
+        <p className="text-base font-semibold text-white leading-relaxed">
           {result.how_to_handle_it}
         </p>
       </div>

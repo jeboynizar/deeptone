@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import PageShell from "@/components/pageshell";
-import ResultBlock from "@/components/ResultBlock";
 import InfoHelp from "@/components/InfoHelp";
 import FeedbackModal from "@/components/FeedbackModal";
 import { registerRun } from "@/lib/feedback";
+import InfoHelpFloating from "@/components/InfoHelpFloating";
+
 
 export default function RewritePage() {
   const [text, setText] = useState("");
@@ -62,14 +63,14 @@ export default function RewritePage() {
           {/* INPUT CARD */}
           <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
             <textarea
-              className="w-full min-h-[140px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+              className="w-full min-h-[140px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
               placeholder="📩 Wat kreeg je?"
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
 
             <textarea
-              className="w-full min-h-[110px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+              className="w-full min-h-[110px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
               placeholder="🎯 Wat wil jij duidelijk maken?"
               value={intent}
               onChange={(e) => setIntent(e.target.value)}
@@ -78,13 +79,16 @@ export default function RewritePage() {
             <button
               onClick={run}
               disabled={loading || !canRun}
-              className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 font-semibold disabled:opacity-40"
+              className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 font-semibold disabled:opacity-40 transition"
             >
               {loading ? "Denkt…" : "Maak antwoord"}
             </button>
 
-            {error && (
-              <p className="text-sm text-red-400">{error}</p>
+            {error && <p className="text-sm text-red-400">{error}</p>}
+            {!canRun && (text.length > 0 || intent.length > 0) && (
+              <p className="text-xs text-slate-500">
+                Vul beide velden in om verder te gaan
+              </p>
             )}
           </div>
 
@@ -92,19 +96,39 @@ export default function RewritePage() {
           {result && (
             <div className="mt-6 grid gap-4">
               <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <ResultBlock title="💬 Direct" text={result.direct} />
+                <h3 className="text-sm font-semibold text-slate-400 mb-2">
+                  💬 Direct
+                </h3>
+                <p className="text-base text-white leading-relaxed">
+                  {result.direct}
+                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <ResultBlock title="😌 Rustig" text={result.calm} />
+                <h3 className="text-sm font-semibold text-slate-400 mb-2">
+                  😌 Rustig
+                </h3>
+                <p className="text-base text-white leading-relaxed">
+                  {result.calm}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border-2 border-purple-500/40 bg-purple-600/10 p-5">
+                <h3 className="text-sm font-semibold text-purple-300 mb-2">
+                  😏 Zelfverzekerd
+                </h3>
+                <p className="text-base font-semibold text-white leading-relaxed">
+                  {result.confident}
+                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <ResultBlock title="😏 Zelfverzekerd" text={result.confident} />
-              </div>
-
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <ResultBlock title="🧠 Waarom dit werkt" text={result.why} />
+                <h3 className="text-sm font-semibold text-slate-400 mb-2">
+                  🧠 Waarom dit werkt
+                </h3>
+                <p className="text-sm text-slate-200 leading-relaxed">
+                  {result.why}
+                </p>
               </div>
             </div>
           )}
@@ -115,26 +139,42 @@ export default function RewritePage() {
           <InfoHelp>
             <p className="font-semibold mb-2">Wat doet Rewrite?</p>
             <p>
-              Rewrite helpt je reageren zonder:
-              <br />• ruzie
-              <br />• uitleg
-              <br />• ongemak
+              Helpt je reageren zonder
+              ruzie, uitleg of ongemak.
             </p>
 
             <p className="font-semibold mt-4 mb-1">Gebruik dit als:</p>
             <p className="text-sm">
-              Je iets wil zeggen<br />
+              Je iets wil zeggen
               maar niet wil escaleren.
             </p>
 
             <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
             <p className="italic text-sm">
-              Bericht: “Waar was je?”<br />
-              Intentie: “Geen discussie”
+              "Waar was je?" → rustig terugkomen
             </p>
           </InfoHelp>
         </div>
       </div>
+
+      <InfoHelpFloating>
+        <InfoHelp>
+          <p className="font-semibold mb-1">Wat doet deze tool?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Rewrite helpt je reageren zonder ruzie of uitleg.
+          </p>
+
+          <p className="font-semibold mb-1">Wat plak je hier?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Het bericht + wat jij duidelijk wilt maken.
+          </p>
+
+          <p className="font-semibold mb-1">Voorbeeld</p>
+          <p className="text-sm italic text-slate-400">
+            "Bericht: 'Waarom reageer je zo laat?' — Intentie: rustig blijven"
+          </p>
+        </InfoHelp>
+      </InfoHelpFloating>
 
       {/* FEEDBACK */}
       {showFeedback && (

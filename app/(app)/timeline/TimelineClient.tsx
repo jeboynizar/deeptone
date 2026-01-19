@@ -6,6 +6,8 @@ import InfoHelp from "@/components/InfoHelp";
 import FeedbackModal from "@/components/FeedbackModal";
 import { registerRun } from "@/lib/feedback";
 import { saveConversation } from "@/lib/conversations";
+import InfoHelpFloating from "@/components/InfoHelpFloating";
+
 
 type TimelineResult = {
   pattern: string;
@@ -164,12 +166,31 @@ export default function TimelinePage() {
 
             <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
             <p className="italic text-sm">
-              “Eerst veel contact,
-              nu steeds latere reacties.”
+              "Eerst veel contact,
+              nu steeds latere reacties."
             </p>
           </InfoHelp>
         </div>
       </div>
+
+      <InfoHelpFloating>
+        <InfoHelp>
+          <p className="font-semibold mb-1">Wat doet deze tool?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Timeline laat zien waar dit contact naartoe beweegt.
+          </p>
+
+          <p className="font-semibold mb-1">Wat plak je hier?</p>
+          <p className="text-sm text-slate-300 mb-3">
+            Berichten per persoon of een korte samenvatting.
+          </p>
+
+          <p className="font-semibold mb-1">Voorbeeld</p>
+          <p className="text-sm italic text-slate-400">
+            "Eerst veel contact, nu steeds kortere reacties."
+          </p>
+        </InfoHelp>
+      </InfoHelpFloating>
 
       {showFeedback && (
         <FeedbackModal

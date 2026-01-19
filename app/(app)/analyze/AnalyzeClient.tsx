@@ -6,6 +6,8 @@ import PageShell from "@/components/pageshell";
 import InfoHelp from "@/components/InfoHelp";
 import ToolCard from "@/components/ToolCard";
 import ToolGrid from "@/components/ToolGrid";
+import InfoHelpFloating from "@/components/InfoHelpFloating";
+
 
 function prettyTool(t: string) {
   const map: Record<string, string> = {
@@ -29,6 +31,7 @@ export default function AnalyzeClient() {
   const [shake, setShake] = useState(false);
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
+  const canRun = text.trim().length >= 5;
 
   async function run() {
     setError(null);
@@ -62,6 +65,11 @@ export default function AnalyzeClient() {
     }
   }
 
+  function goToNextTool() {
+    sessionStorage.setItem("deeptone_input", text);
+    router.push(`/${nextTool.toLowerCase()}`);
+  }
+
   return (
     <PageShell title="Analyzer" subtitle="Ontleed wat er écht wordt bedoeld">
       <ToolGrid
@@ -69,21 +77,19 @@ export default function AnalyzeClient() {
           <div className="space-y-5">
             <div className="relative rounded-2xl p-[1px] bg-gradient-to-br from-blue-500/30 via-slate-700/20 to-emerald-500/20">
               <div className="rounded-2xl bg-slate-950/70 border border-slate-800/70 p-4 md:p-6">
-                <div className="flex items-center justify-between gap-4 mb-4">
-                  <div>
-                    <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
-                      Plak je gesprek
-                    </h2>
-                    <p className="text-slate-400 text-sm md:text-base mt-1">
-                      Krijg 1 duidelijke volgende stap + waarom.
-                    </p>
-                  </div>
+                <div className="mb-4">
+                  <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
+                    Plak je gesprek
+                  </h2>
+                  <p className="text-slate-400 text-sm md:text-base mt-1">
+                    Krijg 1 duidelijke volgende stap + waarom.
+                  </p>
                 </div>
 
                 <textarea
                   ref={textareaRef}
                   className={[
-                    "w-full min-h-[240px] lg:min-h-[260px] resize-none",
+                    "w-full min-h-[180px] lg:min-h-[240px] resize-none",
                     "bg-slate-900/60 border border-slate-800 rounded-2xl",
                     "p-4 md:p-5 text-base leading-relaxed",
                     "focus:outline-none focus:ring-2 focus:ring-blue-500/40",
@@ -98,14 +104,14 @@ export default function AnalyzeClient() {
                   <button
                     onClick={run}
                     disabled={loading}
-                    className="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50"
+                    className="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50 transition"
                   >
                     {loading ? "Analyseren…" : "Analyseer"}
                   </button>
 
                   <button
                     onClick={() => router.push("/rewrite")}
-                    className="sm:w-[220px] py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
+                    className="sm:w-[220px] py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                   >
                     Direct naar Rewrite
                   </button>
@@ -117,63 +123,69 @@ export default function AnalyzeClient() {
 
             {result && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <ToolCard title="🧠 Kern">
-                  <p className="text-slate-200">{result.core_issue}</p>
-                </ToolCard>
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
+                  <h3 className="text-sm font-semibold text-slate-400 mb-2">
+                    🧠 Kern
+                  </h3>
+                  <p className="text-base text-white leading-relaxed">
+                    {result.core_issue}
+                  </p>
+                </div>
 
-                <ToolCard title="📡 Signaal">
-                  <p className="text-slate-200">{result.signal}</p>
-                </ToolCard>
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
+                  <h3 className="text-sm font-semibold text-slate-400 mb-2">
+                    📡 Signaal
+                  </h3>
+                  <p className="text-base text-white leading-relaxed">
+                    {result.signal}
+                  </p>
+                </div>
 
-                <div className="md:col-span-2">
-                  <ToolCard title="➡️ Volgende stap">
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                      <div className="text-slate-200">
-                        Beste tool:{" "}
-                        <span className="font-bold text-slate-100">
-                          {prettyTool(nextTool)}
-                        </span>
-                        <div className="text-slate-400 mt-1 text-sm">
-                          {result.why_this_tool}
-                        </div>
-                      </div>
-
-                      <div className="flex gap-3">
-                        <button
-                          onClick={() => router.push(`/${nextTool}`)}
-                          className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 font-semibold"
-                        >
-                          Ga naar {prettyTool(nextTool)}
-                        </button>
-                        <button
-                          onClick={() => router.push("/rewrite")}
-                          className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
-                        >
-                          Rewrite
-                        </button>
-                      </div>
+                <div className="md:col-span-2 rounded-2xl border-2 border-blue-500/40 bg-blue-600/10 p-5">
+                  <h3 className="text-sm font-semibold text-blue-300 mb-3">
+                    ➡️ Volgende stap
+                  </h3>
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                      <p className="text-slate-200 text-sm mb-1">
+                        Beste tool:
+                      </p>
+                      <p className="text-lg font-bold text-white mb-2">
+                        {prettyTool(nextTool)}
+                      </p>
+                      <p className="text-slate-400 text-sm">
+                        {result.why_this_tool}
+                      </p>
                     </div>
-                  </ToolCard>
+
+                    <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                      <button
+                        onClick={goToNextTool}
+                        className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-semibold transition whitespace-nowrap"
+                      >
+                        Ga naar {prettyTool(nextTool)}
+                      </button>
+                      <button
+                        onClick={() => {
+                          sessionStorage.setItem("deeptone_input", text);
+                          router.push("/rewrite");
+                        }}
+                        className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition whitespace-nowrap"
+                      >
+                        Rewrite
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* shake keyframes */}
             <style jsx global>{`
               @keyframes shake {
-                0%,
-                100% {
-                  transform: translateX(0);
-                }
-                25% {
-                  transform: translateX(-6px);
-                }
-                50% {
-                  transform: translateX(6px);
-                }
-                75% {
-                  transform: translateX(-4px);
-                }
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-6px); }
+                50% { transform: translateX(6px); }
+                75% { transform: translateX(-4px); }
               }
             `}</style>
           </div>
@@ -195,31 +207,62 @@ export default function AnalyzeClient() {
             <ToolCard title="⚡ Snelle acties">
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  onClick={() => router.push("/flirt")}
-                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
+                  onClick={() => {
+                    sessionStorage.setItem("deeptone_input", text);
+                    router.push("/flirt");
+                  }}
+                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Flirt
                 </button>
                 <button
-                  onClick={() => router.push("/toxicity")}
-                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
+                  onClick={() => {
+                    sessionStorage.setItem("deeptone_input", text);
+                    router.push("/toxicity");
+                  }}
+                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Toxicity
                 </button>
                 <button
-                  onClick={() => router.push("/strategie")}
-                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
+                  onClick={() => {
+                    sessionStorage.setItem("deeptone_input", text);
+                    router.push("/strategie");
+                  }}
+                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Strategie
                 </button>
                 <button
-                  onClick={() => router.push("/timeline")}
-                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold"
+                  onClick={() => {
+                    sessionStorage.setItem("deeptone_input", text);
+                    router.push("/timeline");
+                  }}
+                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Timeline
                 </button>
               </div>
             </ToolCard>
+
+            <InfoHelpFloating>
+              <InfoHelp>
+                <p className="font-semibold mb-1">Wat doet deze tool?</p>
+                <p className="text-sm text-slate-300 mb-3">
+                  Analyzer leest tussen de regels door en kiest de juiste volgende stap.
+                </p>
+
+                <p className="font-semibold mb-1">Wat plak je hier?</p>
+                <p className="text-sm text-slate-300 mb-3">
+                  Het gesprek of bericht waar je over twijfelt.
+                </p>
+
+                <p className="font-semibold mb-1">Voorbeeld</p>
+                <p className="text-sm italic text-slate-400">
+                  "Hij zegt dat alles goed is, maar reageert steeds later."
+                </p>
+              </InfoHelp>
+            </InfoHelpFloating>
           </div>
         }
       />
