@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import PageShell from "@/components/pageshell";
 import InfoHelp from "@/components/InfoHelp";
 import ToolCard from "@/components/ToolCard";
@@ -22,6 +23,7 @@ function prettyTool(t: string) {
 
 export default function AnalyzeClient() {
   const router = useRouter();
+  const { isSignedIn, isLoaded } = useAuth();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const [text, setText] = useState("");
@@ -32,6 +34,36 @@ export default function AnalyzeClient() {
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
   const canRun = text.trim().length >= 5;
+
+  // Redirect naar login als niet ingelogd
+  if (isLoaded && !isSignedIn) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
+        <div className="text-center space-y-6">
+          <h1 className="text-4xl font-bold">
+            Je moet inloggen
+          </h1>
+          <p className="text-slate-400 text-lg">
+            DeepTone is alleen voor ingelogde gebruikers.
+          </p>
+          <button
+            onClick={() => router.push("/sign-in")}
+            className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition"
+          >
+            Ga naar inloggen
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <p className="text-slate-400">Laden...</p>
+      </div>
+    );
+  }
 
   async function run() {
     setError(null);
