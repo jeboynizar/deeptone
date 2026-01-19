@@ -49,7 +49,7 @@ export default function DisclaimerModal({
               Het is GEEN vervanging voor professioneel advies, coaching of therapie.
             </p>
             <div className="bg-red-500/20 border-2 border-red-500 rounded-lg p-4">
-              <p className="text-red-200 font-bold text-base">
+              <p className="text-red-100 font-bold text-base">
                 ⚠️ Voor crisistoepassing: neem contact op met een professionele helpline.
               </p>
             </div>
@@ -152,10 +152,10 @@ export default function DisclaimerModal({
           {/* FINAL NOTICE */}
           <div className="bg-blue-500/20 border-2 border-blue-500 rounded-lg p-5">
             <p className="text-sm text-white">
-              <strong>Datum:</strong> {new Date().toLocaleDateString("nl-NL")}
+              <strong className="text-white">Datum:</strong> {new Date().toLocaleDateString("nl-NL")}
             </p>
             <p className="text-sm text-white mt-2">
-              <strong>Juridische basis:</strong> Nederlands en EU recht (GDPR, Copyright)
+              <strong className="text-white">Juridische basis:</strong> Nederlands en EU recht (GDPR, Copyright)
             </p>
           </div>
         </div>
