@@ -2,6 +2,6 @@ export const dynamic = "force-dynamic";
 
 import DashboardClient from "./DashboardClient";
 
-export default function Page() {
+export default function DashboardPage() {
   return <DashboardClient />;
 }

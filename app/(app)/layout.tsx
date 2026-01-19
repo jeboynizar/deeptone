@@ -1,27 +1,25 @@
 "use client";
 
-
-
-
+export const dynamic = "force-dynamic";
 
 import Sidebar from "@/components/Sidebar";
 import MobileNav from "@/components/MobileNav";
 import GlowWrapper from "@/components/GlowWrapper";
 import {
+  ClerkProvider,
   SignedIn,
   SignedOut,
   RedirectToSignIn,
   UserButton,
 } from "@clerk/nextjs";
 
-export const dynamic = "force-dynamic";
 export default function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <ClerkProvider>
       <SignedOut>
         <RedirectToSignIn />
       </SignedOut>
@@ -31,12 +29,12 @@ export default function AppLayout({
           <Sidebar />
 
           <GlowWrapper>
-            <div className="flex-1 min-h-screen pb-20 md:pb-0 relative">
+            <div className="flex-1 relative">
               <header className="absolute right-4 top-4 z-50">
                 <UserButton />
               </header>
 
-              <div className="px-4 py-6 md:px-10 md:py-8 max-w-6xl mx-auto">
+              <div className="px-10 py-8 max-w-6xl mx-auto">
                 {children}
               </div>
             </div>
@@ -45,6 +43,6 @@ export default function AppLayout({
           <MobileNav />
         </div>
       </SignedIn>
-    </>
+    </ClerkProvider>
   );
 }

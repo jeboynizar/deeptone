@@ -65,10 +65,10 @@ export default function AnalyzeClient() {
 
           {result && (
             <div className="mt-6 space-y-4">
-              <ResultBlock title="🧠 Kernprobleem" text={result.core_issue} />
+              <ResultBlock title="🧠 Kern" text={result.core_issue} />
               <ResultBlock title="📡 Signaal" text={result.signal} />
-              <ResultBlock title="🎯 Volgende stap" text={result.best_next_tool} />
-              <ResultBlock title="💡 Waarom" text={result.why_this_tool} />
+              <ResultBlock title="➡️ Volgende stap" text={result.best_next_tool} />
+              <ResultBlock title="❓ Waarom" text={result.why_this_tool} />
             </div>
           )}
         </div>
@@ -77,7 +77,8 @@ export default function AnalyzeClient() {
           <InfoHelp>
             <p className="font-semibold mb-2">Wat doet Analyzer?</p>
             <p>
-              Leest intentie, druk en onderliggende dynamiek.
+              Analyzer leest tussen de regels door en stuurt je naar
+              de juiste tool.
             </p>
           </InfoHelp>
         </div>
