@@ -44,23 +44,18 @@ Dit NIET:
 - Smeken
 - Uitleg geven
 
-De persoon zei: "${text}"
+ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
+GEEN EXTRA TEKST BUITEN DE JSON.
 
-Wat je wilt uitdrukken: "${intent}"
-
-Geef 4 variaties. GEEN analyse.
-
-{
-  "direct": "Zeg het zoals het is. Geen filter. (Klinkt raar? Bedoeld.)",
-  "calm": "Sterkte zonder agressie. Grens zonder drama.",
-  "confident": "Je weet wat je waard bent. Dit voelt als dat.",
-  "why": "Waarom dit werkt: [kort - niet lang]"
-}
+{"direct": "Zeg het zoals het is", "calm": "Sterkte zonder agressie", "confident": "Je weet wat je waard bent", "why": "Waarom dit werkt"}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
-      messages: [{ role: "system", content: systemPrompt }],
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Tekst: "${text}"\n\nIntentie: "${intent}"` },
+      ],
       temperature: 0.8,
       response_format: { type: "json_object" },
     });
