@@ -26,7 +26,7 @@ Dit is NIET:
 - Romantisch
 - Voorzichtig
 - Inschattend
-- Gevoeelig
+- Gevoelig
 
 Dit IS:
 - Spanning opbouwen
@@ -49,24 +49,10 @@ JA:
 - Directheid (zonder agressie)
 - Mystery (niet alles uitleggen)
 
-Wat zij/hij stuurde: "${text}"
+ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
+GEEN EXTRA TEKST BUITEN DE JSON.
 
-Analyseer:
-1. Wat probeert diegene (aandacht? testing? liefde?)
-2. Waar zijn/haar grens is
-3. Hoe JOUW antwoord spanning maakt
-
-Geef 3 antwoorden van laag naar hoog risk.
-
-{
-  "rizz_level": "warm | spicy | dangerous",
-  "vibe": "Wat je voelt (de emotie achter)",
-  "dont_overdo": "De valkuil waar je NIET in trapt",
-  "reply_minimal": "Subtiel en kalm. Laat diegene raden.",
-  "reply_playful": "Meer directheid. Laat spanning voelen.",
-  "reply_bold": "Alles op tafel. Dit voelt als winnen.",
-  "dynamic": "Wat dit doet in de conversatie (bijv. spanning, interesse, afstand)"
-}
+{"rizz_level": "warm|spicy|dangerous", "vibe": "...", "dont_overdo": "...", "reply_minimal": "...", "reply_playful": "...", "reply_bold": "...", "dynamic": "...", "why_this_works": "..."}
 `;
 
     const completion = await openai.chat.completions.create({
@@ -75,17 +61,13 @@ Geef 3 antwoorden van laag naar hoog risk.
         { role: "system", content: systemPrompt },
         { role: "user", content: text },
       ],
-      temperature: 0.95,
+      temperature: 0.85,
       response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-
-    if (typeof raw !== "string") {
-      return NextResponse.json(
-        { ok: false, error: "AI gaf geen geldige response" },
-        { status: 500 }
-      );
+    if (!raw || typeof raw !== "string") {
+      throw new Error("Lege AI response");
     }
 
     const parsed = JSON.parse(raw);
@@ -93,12 +75,14 @@ Geef 3 antwoorden van laag naar hoog risk.
     return NextResponse.json({
       ok: true,
       result: {
-        rizz_level: parsed.rizz_level || "Medium",
+        rizz_level: parsed.rizz_level || "warm",
         vibe: parsed.vibe || "",
         dont_overdo: parsed.dont_overdo || "",
         reply_minimal: parsed.reply_minimal || "",
         reply_playful: parsed.reply_playful || "",
         reply_bold: parsed.reply_bold || "",
+        dynamic: parsed.dynamic || "",
+        why_this_works: parsed.why_this_works || "",
       },
     });
   } catch (e: any) {

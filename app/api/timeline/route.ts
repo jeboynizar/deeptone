@@ -46,16 +46,10 @@ KIJK NAAR:
 - Wie investeert
 - Wie controle heeft
 
-SCHRIJF HARD.
+ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
+GEEN EXTRA TEKST BUITEN DE JSON.
 
-{
-  "pattern": "Wat je ziet gebeuren (geen interpretatie, feit)",
-  "direction": "oplopend | aflopend | vast | wisselend",
-  "key_moment": "Wanneer het DRAAIDE (als het draaide)",
-  "power_shift": "Wie de touwtjes in handen heeft nu",
-  "what_this_leads_to": "Waar je eindigt als het zo doorgaat",
-  "best_move_now": "Wat je VANDAAG doet (niet wachten)"
-}
+{"pattern": "Wat je ziet", "direction": "oplopend|aflopend|vast|wisselend", "key_moment": "Wanneer het draaide", "power_shift": "Wie de touwtjes in handen heeft", "what_this_leads_to": "Waar je eindigt", "best_move_now": "Wat je vandaag doet"}
 `;
 
     const completion = await openai.chat.completions.create({

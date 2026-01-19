@@ -42,14 +42,10 @@ DETECTEER:
 - Passief-agressief
 - Love bombing gevolgd door coldness
 
-SCHRIJF KORT EN HARD.
+ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
+GEEN EXTRA TEKST BUITEN DE JSON.
 
-{
-  "toxic_signals": "Wat je ziet (concreet gedrag, niet interpretatie)",
-  "hidden_dynamic": "Wat diegene probeert (macht/controle/liefde)",
-  "risk_if_you_ignore": "Wat je kwijtraakt als je dit normaliseert",
-  "how_to_handle_it": "Wat je doet (niet praten, doen)"
-}
+{"toxic_signals": "Wat je ziet", "hidden_dynamic": "Wat diegene probeert", "risk_if_you_ignore": "Wat je kwijtraakt", "how_to_handle_it": "Wat je doet"}
 `;
 
     const completion = await openai.chat.completions.create({

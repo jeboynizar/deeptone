@@ -47,20 +47,18 @@ JA:
 - Dit is het risico
 - Dit is hoe je wint
 
-Situatie: ${situation}
+ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
+GEEN EXTRA TEKST BUITEN DE JSON.
 
-{
-  "realDynamics": "Wat ECHT speelt (macht, niet gevoelens)",
-  "hiddenRisk": "Wat je MIST als je afwacht",
-  "bestMoveNow": "Wat je VANDAAG doet (concreet, geen uitleg)",
-  "whatNotToDo": "De valkuil waar je NIET in trapt",
-  "timingRule": "Als je wilt winnen moet je weten: ..."
-}
+{"realDynamics": "Wat echt speelt", "hiddenRisk": "Wat je mist", "bestMoveNow": "Wat je vandaag doet", "whatNotToDo": "De valkuil", "timingRule": "Als je wilt winnen..."}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
-      messages: [{ role: "system", content: systemPrompt }],
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: situation },
+      ],
       temperature: 0.8,
       response_format: { type: "json_object" },
     });
