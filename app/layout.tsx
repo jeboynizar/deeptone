@@ -1,5 +1,26 @@
-// app/layout.tsx
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import { ClerkProvider } from "@clerk/nextjs";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "DeepTone",
+  description: "Lees wat niet wordt gezegd.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/icon.png",
+  },
+  openGraph: {
+    title: "DeepTone",
+    description: "Lees wat niet wordt gezegd.",
+    images: ["/icon.png"],
+  },
+};
 
 export default function RootLayout({
   children,
@@ -7,8 +28,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="nl">
-      <body>{children}</body>
-    </html>
+    <ClerkProvider>
+      <html lang="nl">
+        <head>
+          <link rel="manifest" href="/manifest.json" />
+          <meta name="theme-color" content="#020617" />
+        </head>
+        <body
+          className={`${inter.variable} antialiased bg-slate-950`}
+        >
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
