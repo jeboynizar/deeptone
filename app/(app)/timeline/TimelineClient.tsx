@@ -1,18 +1,11 @@
 "use client";
 
-
-
-
 import { useState } from "react";
 import PageShell from "@/components/pageshell";
 import InfoHelp from "@/components/InfoHelp";
 import FeedbackModal from "@/components/FeedbackModal";
 import { registerRun } from "@/lib/feedback";
 import { saveConversation } from "@/lib/conversations";
-
-
-
-
 
 type TimelineResult = {
   pattern: string;
@@ -23,18 +16,27 @@ type TimelineResult = {
   best_move_now: string;
 };
 
-
 export default function TimelinePage() {
-  const [mode, setMode] = useState<"summary" | "per_person">("per_person");
+  const [mode, setMode] = useState<"per_person" | "summary">("per_person");
   const [other, setOther] = useState("");
   const [you, setYou] = useState("");
   const [summary, setSummary] = useState("");
   const [result, setResult] = useState<TimelineResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-const [showFeedback, setShowFeedback] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
-  async function run() {  
+  const canRun =
+    mode === "per_person"
+      ? other.trim().length > 5 && you.trim().length > 5
+      : summary.trim().length > 10;
+
+  async function run() {
+    if (!canRun) {
+      setError("Geef iets meer context voor een goede analyse.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setResult(null);
@@ -51,134 +53,148 @@ const [showFeedback, setShowFeedback] = useState(false);
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "API error");
-     setResult(data.result);
-     saveConversation(
-  "Timeline",
-  mode === "summary" ? summary : `${other} | ${you}`,
-result);
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Timeline analyse mislukt");
+      }
 
-if (registerRun()) {
-  setShowFeedback(true);
-}
+      setResult(data.result);
+
+      saveConversation(
+        "Timeline",
+        mode === "summary" ? summary : `${other} | ${you}`,
+        data.result
+      );
+
+      if (registerRun()) {
+        setShowFeedback(true);
+      }
     } catch (e: any) {
-      setError(e.message);
+      setError(e.message || "Er ging iets mis.");
     } finally {
       setLoading(false);
     }
-    if (registerRun()) { 
-  setShowFeedback(true);
-    }
-   
-
   }
-  
-
-
 
   return (
-    <PageShell
-      title="Timeline"
-      subtitle="Zie patronen en timing."
-    >
-      <div className="flex gap-4">
-        {/* INPUT FIELDS */}
-        <div className="flex-1">
-          <div className="flex gap-3 mb-4">
+    <PageShell title="Timeline" subtitle="Zie patronen, timing en richting.">
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* LEFT */}
+        <div className="flex-1 space-y-4">
+          {/* MODE SWITCH */}
+          <div className="flex gap-2">
             <button
               onClick={() => setMode("per_person")}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-                mode === "per_person" ? "bg-purple-600" : "bg-slate-800"
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                mode === "per_person"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-slate-800 text-slate-300"
               }`}
             >
               Per persoon
             </button>
             <button
               onClick={() => setMode("summary")}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-                mode === "summary" ? "bg-purple-600" : "bg-slate-800"
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                mode === "summary"
+                  ? "bg-indigo-600 text-white"
+                  : "bg-slate-800 text-slate-300"
               }`}
             >
               Samenvatting
             </button>
           </div>
 
-          {mode === "per_person" ? (
-            <div className="grid md:grid-cols-2 gap-4">
+          {/* INPUT CARD */}
+          <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
+            {mode === "per_person" ? (
+              <div className="flex flex-col lg:flex-row gap-4">
+                <textarea
+                  className="flex-1 min-h-[160px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+                  placeholder="🧍 Berichten van de ander"
+                  value={other}
+                  onChange={(e) => setOther(e.target.value)}
+                />
+                <textarea
+                  className="flex-1 min-h-[160px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+                  placeholder="🧍‍♂️ Jouw berichten"
+                  value={you}
+                  onChange={(e) => setYou(e.target.value)}
+                />
+              </div>
+            ) : (
               <textarea
-                className="w-full h-40 bg-slate-900 border border-slate-800 rounded-xl p-4"
-                placeholder="🧍 Berichten van de ander"
-                value={other}
-                onChange={(e) => setOther(e.target.value)}
+                className="w-full min-h-[180px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm"
+                placeholder="✍️ Korte samenvatting van wat er speelt"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
               />
-              <textarea
-                className="w-full h-40 bg-slate-900 border border-slate-800 rounded-xl p-4"
-                placeholder="🧍‍♂️ Jouw berichten"
-                value={you}
-                onChange={(e) => setYou(e.target.value)}
-              />
-            </div>
-          ) : (
-            <textarea
-              className="w-full h-40 bg-slate-900 border border-slate-800 rounded-xl p-4"
-              placeholder="✍️ Korte samenvatting van wat er speelt"
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-            />
-          )}
+            )}
 
-          <button
-            onClick={run}
-            disabled={loading}
-            className="w-full mt-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-50"
-          >
-            {loading ? "Analyseert…" : "Analyseer timeline"}
-          </button>
+            <button
+              onClick={run}
+              disabled={loading || !canRun}
+              className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 font-semibold disabled:opacity-40"
+            >
+              {loading ? "Analyseert…" : "Analyseer timeline"}
+            </button>
 
-          {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
+            {error && (
+              <p className="text-sm text-red-400">{error}</p>
+            )}
+          </div>
 
           {/* RESULT */}
           {result && <TimelineResultView result={result} />}
         </div>
 
-        {/* INFO HELP */}
-        <div className="flex-none w-1/9">
+        {/* RIGHT — DESKTOP ONLY */}
+        <div className="hidden lg:block w-72 shrink-0">
           <InfoHelp>
-            <p className="font-semibold mb-1">Wat doet Timeline?</p>
+            <p className="font-semibold mb-2">Wat doet Timeline?</p>
             <p>
-              Timeline laat zien waar dit heen gaat
-              als je iets doet — of juist niets.
+              Timeline laat zien waar dit naartoe beweegt
+              als je niets verandert.
             </p>
 
-            <p className="font-semibold mt-3 mb-1">Wat plak je?</p>
-            <p>
-              Je kunt kiezen:
-              <br />• Een korte samenvatting
-              <br />• Of berichten per persoon
+            <p className="font-semibold mt-4 mb-1">Gebruik dit als:</p>
+            <p className="text-sm">
+              Je twijfelt of wachten
+              of actie nemen slim is.
             </p>
 
-            <p className="font-semibold mt-3 mb-1">Voorbeeld (kort)</p>
-            <p className="italic">
-              “Eerst veel contact, nu reageert ze later.”
+            <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
+            <p className="italic text-sm">
+              “Eerst veel contact,
+              nu steeds latere reacties.”
             </p>
           </InfoHelp>
         </div>
-{showFeedback && (
-  <FeedbackModal
-    tool="timeline"
-    onClose={() => setShowFeedback(false)}
-  />
-)}
-
-
       </div>
+
+      {showFeedback && (
+        <FeedbackModal
+          tool="timeline"
+          onClose={() => setShowFeedback(false)}
+        />
+      )}
     </PageShell>
   );
 }
-function Block({ title, children }: { title: string; children: string }) {
+
+/* ================= RESULT VIEW ================= */
+
+function Block({
+  title,
+  children,
+}: {
+  title: string;
+  children: string;
+}) {
   return (
-    <div className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5">
-      <h3 className="text-sm font-semibold text-slate-400 mb-2">{title}</h3>
+    <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
+      <h3 className="text-sm font-semibold text-slate-400 mb-2">
+        {title}
+      </h3>
       <p className="text-sm text-slate-100 leading-relaxed">
         {children}
       </p>
@@ -186,35 +202,27 @@ function Block({ title, children }: { title: string; children: string }) {
   );
 }
 
-function TimelineResultView({ result }: { result: any }) {
+function TimelineResultView({ result }: { result: TimelineResult }) {
   return (
-    <div className="mt-6 space-y-5">
-      <Block title="Wat is het patroon">
-        {result.pattern}
-      </Block>
+    <div className="mt-6 grid gap-4">
+      <Block title="🔁 Het patroon">{result.pattern}</Block>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <Block title="Richting">
-          {result.direction}
-        </Block>
-        <Block title="Machtsverschuiving">
-          {result.power_shift}
-        </Block>
+        <Block title="➡️ Richting">{result.direction}</Block>
+        <Block title="⚖️ Machtsverschuiving">{result.power_shift}</Block>
       </div>
 
-      <Block title="Beslissend moment">
-        {result.key_moment}
-      </Block>
+      <Block title="⏱ Beslissend moment">{result.key_moment}</Block>
 
-      <Block title="Waar dit naartoe gaat">
+      <Block title="🔮 Waar dit naartoe gaat">
         {result.what_this_leads_to}
       </Block>
 
-      <div className="bg-indigo-600/20 border border-indigo-500 rounded-2xl p-5">
+      <div className="rounded-2xl border border-indigo-500 bg-indigo-600/20 p-5">
         <h3 className="text-sm font-semibold text-indigo-300 mb-2">
           Beste zet nu
         </h3>
-        <p className="text-sm text-white font-semibold">
+        <p className="text-base font-semibold text-white">
           {result.best_move_now}
         </p>
       </div>

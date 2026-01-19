@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageShell from "@/components/pageshell";
 
-
 const STORAGE_KEY = "deeptone_conversations";
 
 type Conversation = {
@@ -14,14 +13,13 @@ type Conversation = {
   time: string;
 };
 
-const TOOL_ROUTES: Record<string, string> = {
+const ROUTES: Record<string, string> = {
   Flirt: "/flirt",
   Rewrite: "/rewrite",
   Strategie: "/strategie",
   Timeline: "/timeline",
   Toxicity: "/toxicity",
 };
-const ROUTES = TOOL_ROUTES;
 
 function toolLabel(tool: string) {
   switch (tool) {
@@ -31,10 +29,10 @@ function toolLabel(tool: string) {
       return "✍️ Rewrite";
     case "Strategie":
       return "♟️ Strategie";
-    case "Toxicity":
-      return "☠️ Toxicity";
     case "Timeline":
       return "🕒 Timeline";
+    case "Toxicity":
+      return "☠️ Toxicity";
     default:
       return tool;
   }
@@ -48,7 +46,7 @@ export default function DashboardPage() {
     if (stored) setItems(JSON.parse(stored));
   }, []);
 
-  function endConversation(id: string) {
+  function removeConversation(id: string) {
     const updated = items.filter((i) => i.id !== id);
     setItems(updated);
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -57,32 +55,36 @@ export default function DashboardPage() {
   return (
     <PageShell
       title="Dashboard"
-      subtitle="Je recente gesprekken en analyses"
-      
+      subtitle="Je recente analyses en gesprekken"
     >
-     
-
       {/* EMPTY STATE */}
       {items.length === 0 && (
-        <div className="bg-slate-950/50 border border-slate-800 rounded-2xl p-8 text-center">
+        <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-8 text-center">
           <p className="text-lg font-semibold mb-2">
-            Nog geen gesprekken
+            Nog geen analyses
           </p>
-          <p className="text-sm text-slate-400">
-            Start via de Analyzer om hier gesprekken terug te zien.
+          <p className="text-sm text-slate-400 mb-4">
+            Start via de Analyzer om hier inzichten terug te zien.
           </p>
+
+          <Link
+            href="/analyze"
+            className="inline-block px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold"
+          >
+            Start Analyzer
+          </Link>
         </div>
       )}
 
       {/* LIST */}
-      <div className="space-y-4">
+      <div className="mt-6 space-y-4">
         {items.map((c) => (
           <div
             key={c.id}
-            className="bg-slate-950/50 border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+            className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
           >
             {/* LEFT */}
-            <div className="space-y-1">
+            <div className="space-y-1 max-w-xl">
               <div className="text-sm font-semibold">
                 {toolLabel(c.tool)}
               </div>
@@ -92,19 +94,19 @@ export default function DashboardPage() {
             </div>
 
             {/* RIGHT */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
               <Link
                 href={`${ROUTES[c.tool]}?resume=${c.id}`}
-                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold"
+                className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-center"
               >
-                Hervatten
+                Verdergaan
               </Link>
 
               <button
-                onClick={() => endConversation(c.id)}
-                className="px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold"
+                onClick={() => removeConversation(c.id)}
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-red-400 hover:bg-red-500/10"
               >
-                Beëindigen
+                Verwijderen
               </button>
             </div>
           </div>
