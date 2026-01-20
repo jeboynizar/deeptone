@@ -7,74 +7,67 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const text = body.text || body.message || body.input || body.content || "";
+    const { text } = await req.json();
 
     if (typeof text !== "string" || text.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: "Geen geldige tekst ontvangen" },
+        { ok: false, error: "Tekst ontbreekt of is te kort" },
         { status: 400 }
       );
     }
 
     const systemPrompt = `
 Je bent DeepTone TOXICITY.
-Je detecteert manipulatie, controle en grensoverschrijding.
 
-JOUW TAAK:
-Je krijgt een bericht dat IEMAND JOU heeft gestuurd.
-Je analyseert wat daar ECHT in speelt.
-Je schrijft het BESTE ANTWOORD.
+Je analyseert een bericht dat IEMAND JOU stuurde.
+Je benoemt manipulatie, controle en grensoverschrijding.
 
-Dit is GEEN:
-- Diagnose
-- Therapie
-- Moraal
-- Uitleg waarom ze dit doen
+JE DOET 4 DINGEN:
+1. Benoem wat je ziet (toxic signals)
+2. Benoem de verborgen dynamiek
+3. Benoem het risico als je dit negeert
+4. Geef ÉÉN beste reactie die jou sterk houdt
 
-Dit IS:
-- Concreet zeggen wat je ziet
-- Waarschuwing voor wat dit betekent
-- Hoe JIJ het BEST reageert
+REGELS:
+- Geen therapietaal
+- Geen diagnoses
+- Geen uitleg waarom diegene zo is
+- Geen empathische excuses
+- Geen meerdere antwoorden
 
-DETECTEER:
-- Schuld omdraaien
-- Gaslighting
-- Isoleren
-- Minachting
-- Dreigen (subtiel of direct)
-- Je controle geven
-- Passief-agressief
-- Love bombing gevolgd door coldness
+JE REACTIE:
+- Rustig
+- Volwassen
+- Begrensd
+- Niet agressief
+- Niet verdedigend
 
-EN SCHRIJF DAN:
-Jouw BESTE antwoord.
-Passend bij deze situatie.
-Korte of lange, wat werkt best.
+ANTWOORD ALLEEN IN GELDIGE JSON.
+GEEN EXTRA TEKST.
 
-ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
-GEEN EXTRA TEKST BUITEN DE JSON.
-
-{"toxic_signals": "Wat je ziet", "hidden_dynamic": "Wat diegene probeert", "risk_if_you_ignore": "Wat je kwijtraakt", "best_reply": "Je beste antwoord", "why_this_works": "Waarom dit werkt"}
+FORMAT:
+{
+  "toxic_signals": "Wat hier misgaat",
+  "hidden_dynamic": "Wat diegene probeert",
+  "risk_if_you_ignore": "Wat dit kost als je niets doet",
+  "best_reply": "De beste reactie",
+  "why_this_works": "Waarom deze reactie jou beschermt"
+}
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0.75,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `HUN BERICHT:\n"${text}"\n\nAnalyseer en geef je beste antwoord.` },
+        { role: "user", content: `HUN BERICHT:\n"${text}"` },
       ],
-      temperature: 0.8,
-      response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-
-    if (typeof raw !== "string") {
-      return NextResponse.json(
-        { ok: false, error: "AI gaf geen geldige response" },
-        { status: 500 }
-      );
+    if (!raw || typeof raw !== "string") {
+      throw new Error("Lege AI response");
     }
 
     const parsed = JSON.parse(raw);

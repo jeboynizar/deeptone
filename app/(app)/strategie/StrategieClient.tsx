@@ -1,31 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import PageShell from "@/components/pageshell";
-import InfoHelp from "@/components/InfoHelp";
-import FeedbackModal from "@/components/FeedbackModal";
-import { registerRun } from "@/lib/feedback";
-import { saveConversation } from "@/lib/conversations";
-import InfoHelpFloating from "@/components/InfoHelpFloating";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
+import { saveToDashboard } from "@/lib/dashboard";
+import type { StrategieResult } from "@/lib/results";
 
-export default function StrategiePage() {
+export default function StrategieClient() {
   const [situation, setSituation] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<StrategieResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
+  const [error, setError] = useState("");
 
   const canRun = situation.trim().length > 5;
 
-  async function run() {
+  async function runStrategie() {
     if (!canRun) {
-      setError("Beschrijf de situatie iets uitgebreider.");
+      setError("Beschrijf de situatie iets uitgebreider");
       return;
     }
 
+    setError("");
     setLoading(true);
-    setError(null);
     setResult(null);
 
     try {
@@ -36,157 +33,139 @@ export default function StrategiePage() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Strategie mislukt");
+
+      if (!data.ok) {
+        setError(data.error || "Strategie mislukt");
+        return;
       }
 
       setResult(data.result);
-      saveConversation("Strategie", situation, data.result);
 
-      if (registerRun()) {
-        setShowFeedback(true);
-      }
-    } catch (e: any) {
-      setError(e.message || "Er ging iets mis.");
+      // ✅ OPSLAAN IN DASHBOARD (HIER HOORT HET)
+      saveToDashboard({
+        id: crypto.randomUUID(),
+        tool: "strategie",
+        label: "Beste zet",
+        text: data.result.bestMoveNow,
+        meta: data.result.realDynamics,
+        createdAt: new Date().toISOString(),
+      });
+    } catch {
+      setError("Server error");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <PageShell
-      title="Strategie"
-      subtitle="Wat is slim — en wat kost je positie?"
-    >
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* LEFT */}
-        <div className="flex-1 space-y-4">
-          {/* INPUT CARD */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <textarea
-              className="w-full min-h-[180px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-              placeholder="🧠 Beschrijf de situatie zo eerlijk mogelijk…"
-              value={situation}
-              onChange={(e) => setSituation(e.target.value)}
-            />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
+      <div className="max-w-4xl mx-auto">
+        {/* HEADER */}
+        <div className="mb-8">
+          <Link
+            href="/dashboard"
+            className="text-emerald-400 text-sm font-semibold"
+          >
+            ← Terug
+          </Link>
+          <h1 className="text-4xl font-extrabold text-white mt-2">
+            Strategie
+          </h1>
+          <p className="text-slate-300 text-lg">
+            Wat is slim — en wat kost je positie?
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* INPUT */}
+          <div className="space-y-6">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+              <label className="text-white font-bold mb-2 block">
+                De situatie
+              </label>
+              <textarea
+                className="w-full h-40 bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white resize-none"
+                placeholder="Beschrijf wat er speelt, zonder emotie"
+                value={situation}
+                onChange={(e) => setSituation(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+                {error}
+              </div>
+            )}
 
             <button
-              onClick={run}
-              disabled={loading || !canRun}
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-semibold disabled:opacity-40 transition"
+              onClick={runStrategie}
+              disabled={loading}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 py-4 rounded-lg font-bold flex justify-center gap-2"
             >
-              {loading ? "Denkt…" : "Geef strategie"}
+              {loading ? "Denkt…" : <>Geef strategie <ArrowRight /></>}
             </button>
-
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {!canRun && situation.length > 0 && (
-              <p className="text-xs text-slate-500">
-                Beschrijf meer voor betere strategie
-              </p>
-            )}
           </div>
 
-          {/* RESULT */}
-          {result && (
-            <div className="mt-6 grid gap-4">
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  🔍 Wat er écht speelt
-                </h3>
-                <p className="text-base text-white leading-relaxed">
+          {/* OUTPUT */}
+          <div className="space-y-6">
+            {!result && !loading && (
+              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400 text-center">
+                Beschrijf de situatie om een duidelijke strategie te krijgen
+              </div>
+            )}
+
+            {result && (
+              <>
+                <Block title="🔍 Wat er écht speelt">
                   {result.realDynamics}
-                </p>
-              </div>
+                </Block>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  ⚠️ Verborgen risico
-                </h3>
-                <p className="text-base text-white leading-relaxed">
+                <Block title="⚠️ Verborgen risico">
                   {result.hiddenRisk}
-                </p>
-              </div>
+                </Block>
 
-              <div className="rounded-2xl border-2 border-emerald-500/40 bg-emerald-600/10 p-5">
-                <h3 className="text-sm font-semibold text-emerald-300 mb-2">
-                  🎯 Beste zet nu
-                </h3>
-                <p className="text-base font-semibold text-white leading-relaxed">
-                  {result.bestMoveNow}
-                </p>
-              </div>
+                <div className="bg-emerald-600/20 border border-emerald-500 rounded-xl p-8">
+                  <h3 className="text-emerald-300 font-bold text-sm uppercase mb-3">
+                    Beste zet nu
+                  </h3>
+                  <p className="whitespace-pre-line text-lg text-white font-semibold">
+                    {result.bestMoveNow}
+                  </p>
+                </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  ❌ Niet doen
-                </h3>
-                <p className="text-base text-white leading-relaxed">
+                <Block title="❌ Niet doen">
                   {result.whatNotToDo}
-                </p>
-              </div>
+                </Block>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  ⏱ Timingregel
-                </h3>
-                <p className="text-sm text-slate-200 leading-relaxed">
+                <Block title="⏱ Timingregel">
                   {result.timingRule}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT — DESKTOP ONLY */}
-        <div className="hidden lg:block w-72 shrink-0">
-          <InfoHelp>
-            <p className="font-semibold mb-2">Wat doet Strategie?</p>
-            <p>
-              Kijkt naar macht, timing en positie.
-              Voorbij gevoel.
-            </p>
-
-            <p className="font-semibold mt-4 mb-1">Gebruik dit als:</p>
-            <p className="text-sm">
-              Je twijfelt of actie je
-              sterker of zwakker maakt.
-            </p>
-
-            <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
-            <p className="italic text-sm">
-              "Ik heb 3 dagen niks gestuurd.
-              Nu stuurt zij: 'gaat alles goed?'"
-            </p>
-          </InfoHelp>
+                </Block>
+              </>
+            )}
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <InfoHelpFloating>
-        <InfoHelp>
-          <p className="font-semibold mb-1">Wat doet deze tool?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            Strategie bepaalt wat je het beste kunt doen zonder emotie.
-          </p>
+/* ===== HELPER ===== */
 
-          <p className="font-semibold mb-1">Wat plak je hier?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            De situatie zoals die nu is.
-          </p>
-
-          <p className="font-semibold mb-1">Voorbeeld</p>
-          <p className="text-sm italic text-slate-400">
-            "Ik heb drie dagen niks gestuurd en zij appt ineens weer."
-          </p>
-        </InfoHelp>
-      </InfoHelpFloating>
-
-      {/* FEEDBACK */}
-      {showFeedback && (
-        <FeedbackModal
-          tool="strategie"
-          onClose={() => setShowFeedback(false)}
-        />
-      )}
-    </PageShell>
+function Block({
+  title,
+  children,
+}: {
+  title: string;
+  children: string;
+}) {
+  return (
+    <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+      <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">
+        {title}
+      </h3>
+      <p className="whitespace-pre-line text-lg text-white leading-relaxed">
+        {children}
+      </p>
+    </div>
   );
 }

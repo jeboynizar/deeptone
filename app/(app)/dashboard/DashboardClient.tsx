@@ -1,131 +1,110 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import PageShell from "@/components/pageshell";
+import { Copy, Trash } from "lucide-react";
+import {
+  getDashboard,
+  clearDashboard,
+  type DashboardItem,
+} from "@/lib/dashboard";
 
-const STORAGE_KEY = "deeptone_conversations";
-
-type Conversation = {
-  id: string;
-  tool: string;
-  input: string;
-  time: string;
+const TOOL_COLORS: Record<string, string> = {
+  rewrite: "border-purple-500/40 bg-purple-600/10",
+  flirt: "border-pink-500/40 bg-pink-600/10",
+  strategie: "border-emerald-500/40 bg-emerald-600/10",
+  toxicity: "border-red-500/40 bg-red-600/10",
 };
-
-const ROUTES: Record<string, string> = {
-  Flirt: "/flirt",
-  Rewrite: "/rewrite",
-  Strategie: "/strategie",
-  Timeline: "/timeline",
-  Toxicity: "/toxicity",
-};
-
-function toolLabel(tool: string) {
-  switch (tool) {
-    case "Flirt":
-      return "💖 Flirt / Rizz";
-    case "Rewrite":
-      return "✍️ Rewrite";
-    case "Strategie":
-      return "♟️ Strategie";
-    case "Timeline":
-      return "🕒 Timeline";
-    case "Toxicity":
-      return "☠️ Toxicity";
-    default:
-      return tool;
-  }
-}
 
 export default function DashboardPage() {
-  const [items, setItems] = useState<Conversation[]>([]);
+  const [items, setItems] = useState<DashboardItem[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const all = JSON.parse(stored);
-      setItems(all.slice(0, 5));
-    }
+    setItems(getDashboard());
   }, []);
 
-  function removeConversation(id: string) {
-    const updated = items.filter((i) => i.id !== id);
-    setItems(updated);
+  function copy(text: string, id: string) {
+    navigator.clipboard.writeText(text);
+    setCopied(id);
+    setTimeout(() => setCopied(null), 1500);
+  }
 
-    const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const all = JSON.parse(stored);
-      const newAll = all.filter((i: any) => i.id !== id);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(newAll));
-    }
+  function clearAll() {
+    clearDashboard();
+    setItems([]);
   }
 
   return (
-    <PageShell
-      title="Dashboard"
-      subtitle="Je recente analyses"
-    >
-      {/* EMPTY STATE */}
-      {items.length === 0 && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-8 text-center">
-          <p className="text-lg font-semibold mb-2">
-            Nog geen analyses
-          </p>
-          <p className="text-sm text-slate-400 mb-6">
-            Analyzer is je startpunt. Die kiest de beste volgende tool voor je.
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
+      <div className="max-w-4xl mx-auto">
+        {/* HEADER */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-4xl font-extrabold text-white">
+              Dashboard
+            </h1>
+            <p className="text-slate-400 mt-1">
+              Jouw beste antwoorden & inzichten
+            </p>
+          </div>
 
-          <Link
-            href="/analyze"
-            className="inline-block px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold transition"
-          >
-            Start Analyzer
-          </Link>
-        </div>
-      )}
-
-      {/* LIST */}
-      {items.length > 0 && (
-        <div className="space-y-3">
-          {items.map((c) => (
-            <div
-              key={c.id}
-              className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 md:p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between hover:border-slate-700 transition"
+          {items.length > 0 && (
+            <button
+              onClick={clearAll}
+              className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300"
             >
-              {/* LEFT */}
-              <div className="space-y-1 flex-1">
-                <div className="text-sm font-semibold text-slate-200">
-                  {toolLabel(c.tool)}
-                </div>
-                <div className="text-xs text-slate-400 line-clamp-2">
-                  {c.input}
-                </div>
-                <div className="text-xs text-slate-500 mt-1">
-                  {new Date(c.time).toLocaleDateString("nl-NL")}
-                </div>
-              </div>
+              <Trash size={16} />
+              Wis alles
+            </button>
+          )}
+        </div>
 
-              {/* RIGHT */}
-              <div className="flex flex-col sm:flex-row gap-2">
-                <Link
-                  href={`${ROUTES[c.tool]}?resume=${c.id}`}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-center transition"
-                >
-                  Verdergaan
-                </Link>
+        {/* EMPTY */}
+        {items.length === 0 && (
+          <div className="border border-slate-800 rounded-2xl p-10 text-center text-slate-400">
+            Nog geen resultaten opgeslagen.
+          </div>
+        )}
+
+        {/* ITEMS */}
+        <div className="space-y-4">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              className={`rounded-2xl border p-5 ${TOOL_COLORS[item.tool]}`}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-slate-400">
+                    {item.tool}
+                  </p>
+                  <p className="font-semibold text-white">
+                    {item.label}
+                  </p>
+                </div>
 
                 <button
-                  onClick={() => removeConversation(c.id)}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition"
+                  onClick={() => copy(item.text, item.id)}
+                  className="flex items-center gap-2 text-sm text-slate-300 hover:text-white"
                 >
-                  Verwijderen
+                  <Copy size={16} />
+                  {copied === item.id ? "Gekopieerd" : "Kopieer"}
                 </button>
               </div>
+
+              <p className="whitespace-pre-line text-white leading-relaxed">
+                {item.text}
+              </p>
+
+              {item.meta && (
+                <p className="mt-3 text-sm text-slate-300 italic">
+                  {item.meta}
+                </p>
+              )}
             </div>
           ))}
         </div>
-      )}
-    </PageShell>
+      </div>
+    </div>
   );
 }

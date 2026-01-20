@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
+import { saveToDashboard } from "@/lib/dashboard";
 
 export default function ToneClient() {
   const [text, setText] = useState("");
@@ -11,51 +12,75 @@ export default function ToneClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  
+  const QUICK_TONES = [
+  { label: "Zakelijk", value: "zakelijk en professioneel" },
+  { label: "Zelfverzekerd", value: "zelfverzekerd en rustig" },
+  { label: "Vriendelijk", value: "vriendelijk en open" },
+  { label: "Grenzen", value: "duidelijk en grensstellend" },
+  { label: "Speels", value: "licht speels en ontspannen" },
+  { label: "Kort", value: "kort en direct" },
+];
 
-  const handleTransform = async () => {
-    if (!text.trim() || !customTone.trim()) {
+  const canRun = text.trim().length > 3 && customTone.trim().length > 3;
+
+  async function runTone() {
+    if (!canRun) {
       setError("Vul zowel tekst als tone in");
       return;
     }
 
     setError("");
     setLoading(true);
+    setResult(null);
 
     try {
-      const response = await fetch("/api/tone", {
+      const res = await fetch("/api/tone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, customTone }),
+        body: JSON.stringify({
+          text,
+          customTone,
+        }),
       });
 
-      const data = await response.json();
-
+      const data = await res.json();
       if (!data.ok) {
-        setError(data.error || "Er ging iets mis");
+        setError(data.error || "Tone wijziging mislukt");
         return;
       }
 
       setResult(data.result);
-    } catch (err) {
+    } catch {
       setError("Server error");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const handleCopy = () => {
+  function handleCopy() {
+    if (!result) return;
+
     navigator.clipboard.writeText(result.tone_version);
     setCopied(true);
+
+    saveToDashboard({
+      id: crypto.randomUUID(),
+      tool: "tone",
+      label: result.tone_description,
+      text: result.tone_version,
+      meta: "Tone Changer",
+      createdAt: new Date().toISOString(),
+    });
+
     setTimeout(() => setCopied(false), 2000);
-  };
+  }
 
   const quickTones = [
-    "blij en enthousiast",
-    "zakelijk en professioneel",
+    "zakelijk en kort",
+    "zelfverzekerd en rustig",
     "boos en stellig",
-    "sarcatisch en grappig",
-    "voorzichtig en empathisch",
+    "vriendelijk maar afstandelijk",
+    "speels en licht",
     "formeel en respectvol",
   ];
 
@@ -64,60 +89,73 @@ export default function ToneClient() {
       <div className="max-w-4xl mx-auto">
         {/* HEADER */}
         <div className="mb-8">
-          <Link href="/dashboard" className="text-blue-400 hover:text-blue-300 text-sm font-semibold mb-4 inline-block">
+          <Link href="/dashboard" className="text-blue-400 text-sm font-semibold">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold text-white mb-2">Tone Changer</h1>
+          <h1 className="text-4xl font-extrabold text-white mt-2">
+            Tone Changer
+          </h1>
           <p className="text-slate-300 text-lg">
-            Verander je bericht in elke tone die je wilt
+            Zeg exact hetzelfde — maar laat het anders voelen
           </p>
         </div>
 
-        {/* MAIN CONTENT */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* INPUT SECTION */}
+          {/* INPUT */}
           <div className="space-y-6">
-            {/* TEXT INPUT */}
             <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <label className="block text-white font-bold text-lg mb-3">
-                Jouw Bericht
+              <label className="text-white font-bold mb-2 block">
+                Originele tekst
               </label>
               <textarea
+                className="w-full h-32 bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white resize-none"
+                placeholder="Typ of plak het bericht"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Typ hier het bericht dat je wilt veranderen..."
-                className="w-full h-32 bg-slate-700/50 border border-slate-600 text-white placeholder-slate-400 rounded-lg p-4 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition resize-none text-base"
               />
-              <div className="text-slate-400 text-sm mt-2">
-                {text.length} karakters
-              </div>
             </div>
 
-            {/* TONE INPUT */}
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <label className="block text-white font-bold text-lg mb-3">
-                Gewenste Tone
-              </label>
-              <input
-                type="text"
-                value={customTone}
-                onChange={(e) => setCustomTone(e.target.value)}
-                placeholder="Bv: blij en enthousiast, boos en stellig..."
-                className="w-full bg-slate-700/50 border border-slate-600 text-white placeholder-slate-400 rounded-lg p-4 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 transition text-base"
-              />
-            </div>
+           <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 space-y-4">
+  <label className="text-white font-bold block">
+    Gewenste tone
+  </label>
+
+  <input
+    className="w-full bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white"
+    value={customTone}
+    onChange={(e) => setCustomTone(e.target.value)}
+    placeholder="bv. zakelijk, speels, streng"
+  />
+
+  {/* QUICK TONES — PERFECT VOOR MOBIEL */}
+  <div className="grid grid-cols-2 gap-2">
+    {QUICK_TONES.map((tone) => (
+      <button
+        key={tone.value}
+        onClick={() => setCustomTone(tone.value)}
+        className={`py-2 px-3 rounded-lg text-sm font-semibold transition
+          ${
+            customTone === tone.value
+              ? "bg-blue-600 text-white"
+              : "bg-slate-700/50 text-slate-200 hover:bg-slate-700"
+          }`}
+      >
+        {tone.label}
+      </button>
+    ))}
+  </div>
+</div>
+
 
             {/* QUICK TONES */}
             <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <label className="block text-white font-bold text-lg mb-4">
-                Snelle Keuzes
-              </label>
+              <p className="text-white font-bold mb-3">Snelle keuzes</p>
               <div className="grid grid-cols-2 gap-2">
                 {quickTones.map((tone) => (
                   <button
                     key={tone}
                     onClick={() => setCustomTone(tone)}
-                    className="bg-slate-700/50 hover:bg-slate-700 text-white font-semibold py-2 px-3 rounded-lg transition text-sm border border-slate-600 hover:border-slate-500"
+                    className="bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg py-2 px-3 text-sm text-white font-semibold"
                   >
                     {tone}
                   </button>
@@ -125,116 +163,66 @@ export default function ToneClient() {
               </div>
             </div>
 
-            {/* ERROR */}
             {error && (
-              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4">
-                <p className="text-red-100 font-semibold text-base">{error}</p>
+              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+                {error}
               </div>
             )}
 
-            {/* TRANSFORM BUTTON */}
             <button
-              onClick={handleTransform}
-              disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 px-6 rounded-lg transition duration-200 flex items-center justify-center gap-2 text-lg shadow-lg hover:shadow-blue-600/50"
+              onClick={runTone}
+              disabled={loading || !canRun}
+              className="w-full bg-blue-600 hover:bg-blue-700 py-4 rounded-lg font-bold flex justify-center gap-2"
             >
-              {loading ? (
-                <>
-                  <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full" />
-                  Bezig...
-                </>
-              ) : (
-                <>
-                  Transformeer
-                  <ArrowRight size={20} />
-                </>
-              )}
+              {loading ? "Denkt…" : <>Verander tone <ArrowRight /></>}
             </button>
           </div>
 
-          {/* OUTPUT SECTION */}
-          <div>
-            {result ? (
-              <div className="space-y-4">
-                {/* ORIGINAL */}
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-                  <label className="block text-slate-300 font-bold text-sm mb-3 uppercase tracking-wider">
+          {/* OUTPUT */}
+          <div className="space-y-6">
+            {!result && !loading && (
+              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400 text-center">
+                Kies een tone om het resultaat te zien
+              </div>
+            )}
+
+            {result && (
+              <>
+                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+                  <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">
                     Origineel
-                  </label>
-                  <p className="text-white text-base leading-relaxed">
+                  </h3>
+                  <p className="text-white whitespace-pre-line">
                     {result.original}
                   </p>
                 </div>
 
-                {/* TONE DESCRIPTION */}
-                <div className="bg-blue-500/20 border border-blue-500 rounded-xl p-6">
-                  <label className="block text-blue-100 font-bold text-sm mb-3 uppercase tracking-wider">
-                    Tone
-                  </label>
-                  <p className="text-blue-50 text-base font-semibold">
-                    {result.tone_description}
-                  </p>
-                </div>
-
-                {/* TRANSFORMED */}
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-                  <label className="block text-slate-300 font-bold text-sm mb-3 uppercase tracking-wider">
-                    Getransformeerd
-                  </label>
-                  <p className="text-white text-base leading-relaxed mb-4">
+                <div className="bg-blue-600/20 border border-blue-500 rounded-xl p-8">
+                  <h3 className="text-blue-200 font-bold text-sm uppercase mb-3">
+                    Nieuwe tone
+                  </h3>
+                  <p className="text-white text-lg font-semibold whitespace-pre-line">
                     {result.tone_version}
                   </p>
+
                   <button
                     onClick={handleCopy}
-                    className="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2"
+                    className="mt-6 w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg flex justify-center gap-2"
                   >
-                    {copied ? (
-                      <>
-                        <Check size={18} />
-                        Gekopieerd!
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={18} />
-                        Kopieer Antwoord
-                      </>
-                    )}
+                    {copied ? <Check /> : <Copy />}
+                    {copied ? "Opgeslagen & gekopieerd" : "Kopieer & bewaar"}
                   </button>
                 </div>
 
-                {/* WHY IT WORKS */}
-                <div className="bg-green-500/20 border border-green-500 rounded-xl p-6">
-                  <label className="block text-green-100 font-bold text-sm mb-3 uppercase tracking-wider">
-                    Waarom Dit Werkt
-                  </label>
-                  <p className="text-green-50 text-base">
+                <div className="bg-green-500/20 border border-green-500 rounded-xl p-8">
+                  <h3 className="text-green-200 font-bold text-sm uppercase mb-3">
+                    Waarom dit werkt
+                  </h3>
+                  <p className="text-green-50 whitespace-pre-line">
                     {result.why_this_works}
                   </p>
                 </div>
-
-                {/* NEW TRANSFORM BUTTON */}
-                <button
-                  onClick={() => {
-                    setText("");
-                    setCustomTone("");
-                    setResult(null);
-                  }}
-                  className="w-full bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-4 rounded-lg transition"
-                >
-                  Nieuw Bericht
-                </button>
-              </div>
-            ) : (
-              <div className="h-full flex items-center justify-center bg-slate-800/30 border border-slate-700 rounded-xl p-6">
-                <div className="text-center">
-                  <p className="text-slate-400 text-lg">
-                    Vul je bericht in en kies een tone
-                  </p>
-                  <p className="text-slate-500 text-sm mt-2">
-                    Het resultaat verschijnt hier
-                  </p>
-                </div>
-              </div>
+              </>
             )}
           </div>
         </div>

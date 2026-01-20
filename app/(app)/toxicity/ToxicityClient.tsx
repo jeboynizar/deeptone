@@ -1,31 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import PageShell from "@/components/pageshell";
-import InfoHelp from "@/components/InfoHelp";
-import FeedbackModal from "@/components/FeedbackModal";
-import { registerRun } from "@/lib/feedback";
-import { saveConversation } from "@/lib/conversations";
-import InfoHelpFloating from "@/components/InfoHelpFloating";
+import { ArrowRight, Copy, Check } from "lucide-react";
+import Link from "next/link";
 
+import { saveToDashboard } from "@/lib/dashboard";
+import type { ToxicityResult } from "@/lib/results";
 
-export default function ToxicityPage() {
+export default function ToxicityClient() {
   const [text, setText] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<ToxicityResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
-  const canRun = text.trim().length >= 5;
 
-  async function run() {
-    if (!canRun) {
-      setError("Plak iets meer context voor een goede analyse.");
+
+  async function runToxicity() {
+    if (!text.trim()) {
+      setError("Plak een bericht om te analyseren");
       return;
     }
 
+    setError("");
     setLoading(true);
-    setError(null);
     setResult(null);
 
     try {
@@ -36,115 +34,135 @@ export default function ToxicityPage() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Toxicity analyse mislukt");
+      if (!data.ok) {
+        setError(data.error || "Analyse mislukt");
+        return;
       }
 
       setResult(data.result);
-      saveConversation("Toxicity", text, data.result);
-
-      if (registerRun()) {
-        setShowFeedback(true);
-      }
-    } catch (e: any) {
-      setError(e.message || "Er ging iets mis.");
+    } catch {
+      setError("Server error");
     } finally {
       setLoading(false);
     }
   }
 
+  function copyAndSave() {
+    if (!result) return;
+
+    navigator.clipboard.writeText(result.best_reply);
+    setCopied(true);
+
+    saveToDashboard({
+      id: crypto.randomUUID(),
+      tool: "toxicity",
+      label: "Beste reactie",
+      text: result.best_reply,
+      meta: result.toxic_signals,
+      createdAt: new Date().toISOString(),
+    });
+
+    setTimeout(() => setCopied(false), 2000);
+  }
+
   return (
-    <PageShell
-      title="Toxicity"
-      subtitle="Zie rode vlaggen die je anders mist."
-    >
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* LEFT */}
-        <div className="flex-1 space-y-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
+      <div className="max-w-4xl mx-auto">
+        {/* HEADER */}
+        <div className="mb-8">
+          <Link href="/dashboard" className="text-red-400 text-sm font-semibold">
+            ← Terug
+          </Link>
+          <h1 className="text-4xl font-extrabold text-white mt-2">
+            Toxicity
+          </h1>
+          <p className="text-slate-300 text-lg">
+            Zie wat er misgaat — en hoe je sterk blijft
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* INPUT */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <textarea
-              className="w-full min-h-[180px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-red-500/40"
-              placeholder="📩 Plak het bericht of gesprek waar je aan twijfelt…"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
+          <div className="space-y-6">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+              <label className="text-white font-bold mb-2 block">
+                Hun bericht
+              </label>
+              <textarea
+                className="w-full h-40 bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white resize-none"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Plak het bericht of gesprek"
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+                {error}
+              </div>
+            )}
 
             <button
-              onClick={run}
-              disabled={loading || !canRun}
-              className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 font-semibold disabled:opacity-40 transition"
+              onClick={runToxicity}
+              disabled={loading}
+              className="w-full bg-red-600 hover:bg-red-700 py-4 rounded-lg font-bold flex justify-center gap-2"
             >
-              {loading ? "Analyseert…" : "Analyseer toxicity"}
+              {loading ? "Analyseert…" : <>Analyseer <ArrowRight /></>}
             </button>
-
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {!canRun && text.length > 0 && (
-              <p className="text-xs text-slate-500">
-                Plak meer tekst voor betere analyse
-              </p>
-            )}
           </div>
 
-          {/* RESULT */}
-          {result && <ToxicityResultView result={result} />}
-        </div>
+          {/* OUTPUT */}
+          <div className="space-y-6">
+            {!result && !loading && (
+              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400 text-center">
+                Plak een bericht om inzicht te krijgen
+              </div>
+            )}
 
-        {/* RIGHT — DESKTOP ONLY */}
-        <div className="hidden lg:block w-72 shrink-0">
-          <InfoHelp>
-            <p className="font-semibold mb-2">Wat doet Toxicity?</p>
-            <p>
-              Herkent manipulatie, controle
-              en grensoverschrijdingen —
-              ook subtiel.
-            </p>
+            {result && (
+              <>
+                <Block title="🚩 Wat hier misgaat">
+                  {result.toxic_signals}
+                </Block>
 
-            <p className="font-semibold mt-4 mb-1">Let op:</p>
-            <p className="text-sm">
-              Schuld omdraaien, gaslighting,
-              passief-agressief, druk zetten.
-            </p>
+                <Block title="🕳 Verborgen dynamiek">
+                  {result.hidden_dynamic}
+                </Block>
 
-            <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
-            <p className="italic text-sm">
-              "Je bent altijd zo gevoelig.
-              Iedereen doet dit."
-            </p>
-          </InfoHelp>
+                <Block title="⚠️ Risico als je dit negeert">
+                  {result.risk_if_you_ignore}
+                </Block>
+
+                <div className="bg-red-600/20 border border-red-500 rounded-xl p-8">
+                  <h3 className="text-red-300 font-bold text-sm uppercase mb-3">
+                    Beste reactie
+                  </h3>
+                  <p className="whitespace-pre-line text-lg text-white leading-relaxed mb-6">
+                    {result.best_reply}
+                  </p>
+
+                  <button
+                    onClick={copyAndSave}
+                    className="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg flex justify-center gap-2"
+                  >
+                    {copied ? <Check /> : <Copy />}
+                    {copied ? "Gekopieerd & opgeslagen" : "Gebruik deze reactie"}
+                  </button>
+                </div>
+
+                <Block title="Waarom dit werkt">
+                  {result.why_this_works}
+                </Block>
+              </>
+            )}
+          </div>
         </div>
       </div>
-
-      <InfoHelpFloating>
-        <InfoHelp>
-          <p className="font-semibold mb-1">Wat doet deze tool?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            Toxicity herkent manipulatie en verborgen druk.
-          </p>
-
-          <p className="font-semibold mb-1">Wat plak je hier?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            Een bericht waar je een slecht gevoel bij hebt.
-          </p>
-
-          <p className="font-semibold mb-1">Voorbeeld</p>
-          <p className="text-sm italic text-slate-400">
-            "Je bent echt te gevoelig, iedereen doet dit."
-          </p>
-        </InfoHelp>
-      </InfoHelpFloating>
-
-      {showFeedback && (
-        <FeedbackModal
-          tool="toxicity"
-          onClose={() => setShowFeedback(false)}
-        />
-      )}
-    </PageShell>
+    </div>
   );
 }
 
-/* ================= RESULT VIEW ================= */
+/* ===== HELPER ===== */
 
 function Block({
   title,
@@ -154,40 +172,13 @@ function Block({
   children: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-      <h3 className="text-sm font-semibold text-slate-400 mb-2">
+    <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+      <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">
         {title}
       </h3>
-      <p className="text-base text-white leading-relaxed">
+      <p className="whitespace-pre-line text-lg text-white leading-relaxed">
         {children}
       </p>
-    </div>
-  );
-}
-
-function ToxicityResultView({ result }: { result: any }) {
-  return (
-    <div className="mt-6 grid gap-4">
-      <Block title="🚩 Toxic signals">
-        {result.toxic_signals}
-      </Block>
-
-      <Block title="🕳 Verborgen dynamiek">
-        {result.hidden_dynamic}
-      </Block>
-
-      <Block title="⚠️ Risico als je dit negeert">
-        {result.risk_if_you_ignore}
-      </Block>
-
-      <div className="rounded-2xl border-2 border-red-500/40 bg-red-600/10 p-5">
-        <h3 className="text-sm font-semibold text-red-300 mb-2">
-          Hoe hiermee omgaan
-        </h3>
-        <p className="text-base font-semibold text-white leading-relaxed">
-          {result.how_to_handle_it}
-        </p>
-      </div>
     </div>
   );
 }
