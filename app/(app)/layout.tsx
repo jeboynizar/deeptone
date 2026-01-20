@@ -4,7 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
-import MobileNav from "@/components/MobileNav";
+
 import GlowWrapper from "@/components/GlowWrapper";
 import {
   ClerkProvider,
@@ -64,7 +64,7 @@ export default function AppLayout({
             </div>
           </GlowWrapper>
 
-          <MobileNav />
+          
         </div>
       </SignedIn>
     </ClerkProvider>
