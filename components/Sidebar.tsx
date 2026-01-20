@@ -11,15 +11,15 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
 
   const tools = [
-    { href: "/dashboard", label: "Dashboard", icon: "📊" },
-    { href: "/tools/analyze", label: "Analyze", icon: "🔍" },
-    { href: "/tools/flirt", label: "Flirt", icon: "💬" },
-    { href: "/tools/toxicity", label: "Toxicity", icon: "⚠️" },
-    { href: "/tools/strategie", label: "Strategie", icon: "♟️" },
-    { href: "/tools/timeline", label: "Timeline", icon: "📈" },
-    { href: "/tools/rewrite", label: "Rewrite", icon: "✏️" },
-    { href: "/tools/tone", label: "Tone", icon: "🎭" },
+   { href: "/analyze", label: "Analyze", icon: "🔍" },
+{ href: "/flirt", label: "Flirt", icon: "💬" },
+{ href: "/toxicity", label: "Toxicity", icon: "⚠️" },
+{ href: "/strategie", label: "Strategie", icon: "♟️" },
+{ href: "/timeline", label: "Timeline", icon: "📈" },
+{ href: "/rewrite", label: "Rewrite", icon: "✏️" },
+{ href: "/tone", label: "Tone", icon: "🎭" },
   ];
+
 
   const isActive = (href: string) => pathname === href;
 

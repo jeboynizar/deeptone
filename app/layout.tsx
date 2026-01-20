@@ -11,18 +11,17 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "DeepTone",
   description: "Lees wat niet wordt gezegd.",
-  
-  metadataBase: new URL('https://deeptone.online'),
-
+  metadataBase: new URL("https://deeptone.online"),
 
   icons: {
-    icon: "/public/logo,deeptone.png",
-    apple: "public/logo,deeptone.png",
+    icon: "/logo,deeptone.png",
+    apple: "/logo,deeptone.png",
   },
+
   openGraph: {
     title: "DeepTone",
     description: "Lees wat niet wordt gezegd.",
-    images: ["public/logo,deeptone.png"], 
+    images: ["/logo,deeptone.png"],
   },
 };
 
@@ -38,9 +37,7 @@ export default function RootLayout({
           <link rel="manifest" href="/manifest.json" />
           <meta name="theme-color" content="#020617" />
         </head>
-        <body
-          className={`${inter.variable} antialiased bg-slate-950`}
-        >
+        <body className={`${inter.variable} antialiased bg-slate-950`}>
           {children}
         </body>
       </html>
