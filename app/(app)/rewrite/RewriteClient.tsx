@@ -1,31 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import PageShell from "@/components/pageshell";
-import InfoHelp from "@/components/InfoHelp";
-import FeedbackModal from "@/components/FeedbackModal";
-import { registerRun } from "@/lib/feedback";
-import InfoHelpFloating from "@/components/InfoHelpFloating";
+import { ArrowRight, Copy, Check } from "lucide-react";
+import Link from "next/link";
 
-
-export default function RewritePage() {
+export default function RewriteClient() {
   const [text, setText] = useState("");
   const [intent, setIntent] = useState("");
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
-  const canRun = text.trim().length > 3 && intent.trim().length > 3;
-
-  async function run() {
-    if (!canRun) {
-      setError("Vul zowel het bericht als je intentie in.");
+  const handleRewrite = async () => {
+    if (!text.trim() || !intent.trim()) {
+      setError("Vul zowel het bericht als je intentie in");
       return;
     }
 
+    setError("");
     setLoading(true);
-    setError(null);
     setResult(null);
 
     try {
@@ -36,153 +30,117 @@ export default function RewritePage() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Rewrite mislukt");
+      if (!data.ok) {
+        setError(data.error || "Er ging iets mis");
+        return;
       }
 
       setResult(data.result);
-
-      if (registerRun()) {
-        setShowFeedback(true);
-      }
-    } catch (e: any) {
-      setError(e.message || "Er ging iets mis.");
+    } catch {
+      setError("Server error");
     } finally {
       setLoading(false);
     }
-  }
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(result.best_reply);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
-    <PageShell
-      title="Rewrite"
-      subtitle="Zeg wat je wilt — zonder spanning, zonder drama."
-    >
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* LEFT */}
-        <div className="flex-1 space-y-4">
-          {/* INPUT CARD */}
-          <div className="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <textarea
-              className="w-full min-h-[140px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
-              placeholder="📩 Wat kreeg je?"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
+      <div className="max-w-4xl mx-auto">
+        {/* HEADER */}
+        <div className="mb-8">
+          <Link href="/dashboard" className="text-purple-400 hover:text-purple-300 text-sm font-semibold mb-4 inline-block">
+            ← Terug
+          </Link>
+          <h1 className="text-4xl font-extrabold text-white mb-2">Rewrite</h1>
+          <p className="text-slate-300 text-lg">
+            Reageer sterk, zonder spanning of uitleg
+          </p>
+        </div>
 
-            <textarea
-              className="w-full min-h-[110px] resize-none bg-slate-900 border border-slate-700 rounded-xl p-4 text-base lg:text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/40"
-              placeholder="🎯 Wat wil jij duidelijk maken?"
-              value={intent}
-              onChange={(e) => setIntent(e.target.value)}
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* INPUT */}
+          <div className="space-y-6">
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+              <label className="block text-white font-bold mb-2">
+                Hun bericht
+              </label>
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Wat stuurde diegene?"
+                className="w-full h-32 bg-slate-700/50 border border-slate-600 text-white rounded-lg p-4 resize-none"
+              />
+            </div>
+
+            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+              <label className="block text-white font-bold mb-2">
+                Jouw intentie
+              </label>
+              <textarea
+                value={intent}
+                onChange={(e) => setIntent(e.target.value)}
+                placeholder="Wat wil jij duidelijk maken?"
+                className="w-full h-24 bg-slate-700/50 border border-slate-600 text-white rounded-lg p-4 resize-none"
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+                {error}
+              </div>
+            )}
 
             <button
-              onClick={run}
-              disabled={loading || !canRun}
-              className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 font-semibold disabled:opacity-40 transition"
+              onClick={handleRewrite}
+              disabled={loading}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2"
             >
-              {loading ? "Denkt…" : "Maak antwoord"}
+              {loading ? "Denkt…" : <>Maak antwoord <ArrowRight size={20} /></>}
             </button>
-
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {!canRun && (text.length > 0 || intent.length > 0) && (
-              <p className="text-xs text-slate-500">
-                Vul beide velden in om verder te gaan
-              </p>
-            )}
           </div>
 
-          {/* RESULT */}
-          {result && (
-            <div className="mt-6 grid gap-4">
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  💬 Direct
-                </h3>
-                <p className="text-base text-white leading-relaxed">
-                  {result.direct}
-                </p>
+          {/* OUTPUT */}
+          <div>
+            {result ? (
+              <div className="space-y-4">
+                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
+                  <label className="block text-slate-300 font-bold mb-2">
+                    Beste antwoord
+                  </label>
+                  <p className="text-white mb-4">{result.best_reply}</p>
+
+                  <button
+                    onClick={handleCopy}
+                    className="w-full bg-slate-700 hover:bg-slate-600 rounded-lg py-3 flex justify-center gap-2"
+                  >
+                    {copied ? <Check /> : <Copy />}
+                    {copied ? "Gekopieerd" : "Kopieer"}
+                  </button>
+                </div>
+
+                <div className="bg-green-500/20 border border-green-500 rounded-xl p-6">
+                  <label className="block text-green-100 font-bold mb-2">
+                    Waarom dit werkt
+                  </label>
+                  <p className="text-green-50">
+                    {result.why_this_works}
+                  </p>
+                </div>
               </div>
-
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  😌 Rustig
-                </h3>
-                <p className="text-base text-white leading-relaxed">
-                  {result.calm}
-                </p>
+            ) : (
+              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400">
+                Vul beide velden in om te starten
               </div>
-
-              <div className="rounded-2xl border-2 border-purple-500/40 bg-purple-600/10 p-5">
-                <h3 className="text-sm font-semibold text-purple-300 mb-2">
-                  😏 Zelfverzekerd
-                </h3>
-                <p className="text-base font-semibold text-white leading-relaxed">
-                  {result.confident}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
-                <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                  🧠 Waarom dit werkt
-                </h3>
-                <p className="text-sm text-slate-200 leading-relaxed">
-                  {result.why}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* RIGHT — DESKTOP ONLY */}
-        <div className="hidden lg:block w-72 shrink-0">
-          <InfoHelp>
-            <p className="font-semibold mb-2">Wat doet Rewrite?</p>
-            <p>
-              Helpt je reageren zonder
-              ruzie, uitleg of ongemak.
-            </p>
-
-            <p className="font-semibold mt-4 mb-1">Gebruik dit als:</p>
-            <p className="text-sm">
-              Je iets wil zeggen
-              maar niet wil escaleren.
-            </p>
-
-            <p className="font-semibold mt-4 mb-1">Voorbeeld</p>
-            <p className="italic text-sm">
-              "Waar was je?" → rustig terugkomen
-            </p>
-          </InfoHelp>
+            )}
+          </div>
         </div>
       </div>
-
-      <InfoHelpFloating>
-        <InfoHelp>
-          <p className="font-semibold mb-1">Wat doet deze tool?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            Rewrite helpt je reageren zonder ruzie of uitleg.
-          </p>
-
-          <p className="font-semibold mb-1">Wat plak je hier?</p>
-          <p className="text-sm text-slate-300 mb-3">
-            Het bericht + wat jij duidelijk wilt maken.
-          </p>
-
-          <p className="font-semibold mb-1">Voorbeeld</p>
-          <p className="text-sm italic text-slate-400">
-            "Bericht: 'Waarom reageer je zo laat?' — Intentie: rustig blijven"
-          </p>
-        </InfoHelp>
-      </InfoHelpFloating>
-
-      {/* FEEDBACK */}
-      {showFeedback && (
-        <FeedbackModal
-          tool="rewrite"
-          onClose={() => setShowFeedback(false)}
-        />
-      )}
-    </PageShell>
+    </div>
   );
 }
