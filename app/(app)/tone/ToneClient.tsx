@@ -11,6 +11,7 @@ export default function ToneClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  
 
   const handleTransform = async () => {
     if (!text.trim() || !customTone.trim()) {
