@@ -2,83 +2,87 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
-import {
-  Home, MessageSquare, Heart, Shield, Clock, Lightbulb, Pen, Bot, CreditCard, Settings
-} from "lucide-react";
-import { mainLinks } from "@/lib/navigation";
-
-
-const links = mainLinks;
-
-const bottom = [{ label: "Settings", href: "/settings", icon: Settings }];
-
-function PlanBadge() {
-  const { user, isLoaded } = useUser();
-  if (!isLoaded) return null;
-
-  const plan = (user?.publicMetadata?.plan as string) ?? "free";
-  const cls =
-    plan === "ultra" ? "bg-yellow-400 text-black" :
-    plan === "pro" ? "bg-purple-600 text-white" :
-    "bg-slate-700 text-slate-200";
-
-  return <span className={`text-[10px] px-2 py-1 rounded-full ${cls}`}>{plan.toUpperCase()}</span>;
-}
+import { Menu, X } from "lucide-react";
+import { useState } from "react";
+import { SignOutButton } from "@clerk/nextjs";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  const tools = [
+    { href: "/dashboard", label: "Dashboard", icon: "📊" },
+    { href: "/tools/analyze", label: "Analyze", icon: "🔍" },
+    { href: "/tools/flirt", label: "Flirt", icon: "💬" },
+    { href: "/tools/toxicity", label: "Toxicity", icon: "⚠️" },
+    { href: "/tools/strategie", label: "Strategie", icon: "♟️" },
+    { href: "/tools/timeline", label: "Timeline", icon: "📈" },
+    { href: "/tools/rewrite", label: "Rewrite", icon: "✏️" },
+    { href: "/tools/tone", label: "Tone", icon: "🎭" },
+  ];
+
+  const isActive = (href: string) => pathname === href;
 
   return (
-    <aside className="w-72 shrink-0 bg-slate-950 border-r border-slate-800 hidden md:flex flex-col">
-      <div className="px-6 py-6 border-b border-slate-800 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-[#6c47ff]/20 border border-[#6c47ff]/40 grid place-items-center font-black">
-          D
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-lg font-semibold">DeepTone</h1>
-            <PlanBadge />
-          </div>
-          <p className="text-xs text-slate-400">Lees wat niet wordt gezegd</p>
-        </div>
+    <>
+      {/* MOBILE TOGGLE */}
+      <div className="lg:hidden fixed top-4 left-4 z-50">
+        <button
+          onClick={() => setOpen(!open)}
+          className="bg-slate-900 border border-slate-700 text-white p-2 rounded-lg hover:bg-slate-800"
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
 
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        {links.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition
-                ${active ? "bg-slate-800 text-white" : "text-slate-300 hover:bg-slate-900 hover:text-white"}
-              `}
-            >
-              <Icon size={18} className={active ? "text-white" : "text-slate-400"} />
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed lg:static left-0 top-0 h-screen w-64 bg-slate-900 border-r border-slate-800 transition-transform duration-300 z-40 ${
+          open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+        {/* LOGO */}
+        <div className="p-6 border-b border-slate-800">
+          <h1 className="text-2xl font-extrabold text-white">DeepTone</h1>
+          <p className="text-slate-400 text-xs mt-1">Lees wat niet wordt gezegd</p>
+        </div>
 
-      <div className="border-t border-slate-800 px-3 py-4 space-y-1">
-        {bottom.map(({ label, href, icon: Icon }) => {
-          const active = pathname === href;
-          return (
+        {/* TOOLS */}
+        <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
+          {tools.map((tool) => (
             <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition
-                ${active ? "bg-slate-800 text-white" : "text-slate-400 hover:bg-slate-900 hover:text-white"}
-              `}
+              key={tool.href}
+              href={tool.href}
+              onClick={() => setOpen(false)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg font-semibold transition ${
+                isActive(tool.href)
+                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`}
             >
-              <Icon size={18} />
-              {label}
+              <span className="text-xl">{tool.icon}</span>
+              <span>{tool.label}</span>
             </Link>
-          );
-        })}
-      </div>
-    </aside>
+          ))}
+        </nav>
+
+        {/* LOGOUT */}
+        <div className="p-4 border-t border-slate-800">
+          <SignOutButton redirectUrl="/sign-in">
+            <button className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition">
+              Uitloggen
+            </button>
+          </SignOutButton>
+        </div>
+      </aside>
+
+      {/* OVERLAY (mobile) */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/50 lg:hidden z-30"
+          onClick={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }
