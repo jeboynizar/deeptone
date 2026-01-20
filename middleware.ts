@@ -1,15 +1,9 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+export default clerkMiddleware();
 
-  if (
-    pathname.startsWith("/manifest.json") ||
-    pathname.startsWith("/logo")
-  ) {
-    return NextResponse.next();
-  }
-
-  return NextResponse.next();
-}
+export const config = {
+  matcher: [
+    "/((?!_next|manifest.json|favicon.ico|.*\\.png|.*\\.svg).*)",
+  ],
+};
