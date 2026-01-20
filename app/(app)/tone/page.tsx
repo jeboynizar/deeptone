@@ -1,7 +1,8 @@
 export const dynamic = "force-dynamic";
+import Toneclient from "./Toneclient";
 
-import ToneClient from "./Toneclient";
+
 
 export default function Page() {
-  return <ToneClient />;
+  return <Toneclient />;
 }
