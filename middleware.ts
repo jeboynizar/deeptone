@@ -4,6 +4,6 @@ export default clerkMiddleware();
 
 export const config = {
   matcher: [
-    "/((?!_next|manifest.json|favicon.ico|.*\\.png|.*\\.svg).*)",
+    "/((?!_next|manifest.json|favicon.ico|.*\\.png|.*\\.svg|.*\\.ico).*)",
   ],
 };
