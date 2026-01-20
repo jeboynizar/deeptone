@@ -11,14 +11,18 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "DeepTone",
   description: "Lees wat niet wordt gezegd.",
+  
+  metadataBase: new URL('https://deeptone.online'),
+
+
   icons: {
-    icon: "/favicon.ico",
-    apple: "/icon.png",
+    icon: "/public/logo,deeptone.png",
+    apple: "public/logo,deeptone.png",
   },
   openGraph: {
     title: "DeepTone",
     description: "Lees wat niet wordt gezegd.",
-    images: ["/icon.png"],
+    images: ["public/logo,deeptone.png"], 
   },
 };
 
