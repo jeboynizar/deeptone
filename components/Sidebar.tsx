@@ -11,6 +11,7 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
 
   const tools = [
+    { href: "/dashboard", label: "Home", icon: "🏠" },
    { href: "/analyze", label: "Analyze", icon: "🔍" },
 { href: "/flirt", label: "Flirt", icon: "💬" },
 { href: "/toxicity", label: "Toxicity", icon: "⚠️" },
