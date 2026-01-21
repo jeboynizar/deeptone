@@ -9,7 +9,6 @@ import {
 } from "@/lib/dashboard";
 import IosInstallHint from "@/components/IosInstallHint";
 
-<IosInstallHint />
 
 
 const TOOL_COLORS: Record<string, string> = {
@@ -22,10 +21,38 @@ const TOOL_COLORS: Record<string, string> = {
 export default function DashboardPage() {
   const [items, setItems] = useState<DashboardItem[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
+  
 
   useEffect(() => {
     setItems(getDashboard());
   }, []);
+   return (
+    <>
+      {/* ✅ iOS install hint */}
+      <IosInstallHint />
+
+      {/* ✅ Jouw bestaande dashboard UI */}
+      <div className="min-h-screen bg-slate-950 p-6 text-white">
+        <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+
+        {items.length === 0 ? (
+          <p className="text-slate-400">Nog geen opgeslagen items</p>
+        ) : (
+          <div className="space-y-4">
+            {items.map((item) => (
+              <div
+                key={item.id}
+                className="bg-slate-900 border border-slate-800 rounded-xl p-4"
+              >
+                <p className="font-semibold">{item.label}</p>
+                <p className="text-slate-300 mt-1">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
 
   function copy(text: string, id: string) {
     navigator.clipboard.writeText(text);
