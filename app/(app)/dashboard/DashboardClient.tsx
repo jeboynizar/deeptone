@@ -9,8 +9,6 @@ import {
 } from "@/lib/dashboard";
 import IosInstallHint from "@/components/IosInstallHint";
 
-
-
 const TOOL_COLORS: Record<string, string> = {
   rewrite: "border-purple-500/40 bg-purple-600/10",
   flirt: "border-pink-500/40 bg-pink-600/10",
@@ -21,12 +19,10 @@ const TOOL_COLORS: Record<string, string> = {
 export default function DashboardPage() {
   const [items, setItems] = useState<DashboardItem[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
-  
 
   useEffect(() => {
     setItems(getDashboard());
   }, []);
-   
 
   function copy(text: string, id: string) {
     navigator.clipboard.writeText(text);
@@ -43,7 +39,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
       <div className="max-w-4xl mx-auto">
         {/* HEADER */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="text-4xl font-extrabold text-white">
               Dashboard
@@ -52,31 +48,6 @@ export default function DashboardPage() {
               Jouw beste antwoorden & inzichten
             </p>
           </div>
-          <>
-      {/* ✅ iOS install hint */}
-      <IosInstallHint />
-
-      {/* ✅ Jouw bestaande dashboard UI */}
-      <div className="min-h-screen bg-slate-950 p-6 text-white">
-        <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
-
-        {items.length === 0 ? (
-          <p className="text-slate-400">Nog geen opgeslagen items</p>
-        ) : (
-          <div className="space-y-4">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className="bg-slate-900 border border-slate-800 rounded-xl p-4"
-              >
-                <p className="font-semibold">{item.label}</p>
-                <p className="text-slate-300 mt-1">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </>
 
           {items.length > 0 && (
             <button
@@ -89,15 +60,18 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* EMPTY */}
+        {/* ✅ iOS install hint */}
+        <IosInstallHint />
+
+        {/* EMPTY STATE */}
         {items.length === 0 && (
-          <div className="border border-slate-800 rounded-2xl p-10 text-center text-slate-400">
+          <div className="mt-8 border border-slate-800 rounded-2xl p-10 text-center text-slate-400">
             Nog geen resultaten opgeslagen.
           </div>
         )}
 
         {/* ITEMS */}
-        <div className="space-y-4">
+        <div className="space-y-4 mt-6">
           {items.map((item) => (
             <div
               key={item.id}
