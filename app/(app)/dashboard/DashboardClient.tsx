@@ -7,6 +7,10 @@ import {
   clearDashboard,
   type DashboardItem,
 } from "@/lib/dashboard";
+import IosInstallHint from "@/components/IosInstallHint";
+
+<IosInstallHint />
+
 
 const TOOL_COLORS: Record<string, string> = {
   rewrite: "border-purple-500/40 bg-purple-600/10",
