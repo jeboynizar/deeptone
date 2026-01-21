@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const { text, intent } = await req.json();
 
-    if (!text || !intent) {
+    if (!text?.trim() || !intent?.trim()) {
       return NextResponse.json(
         { ok: false, error: "Tekst en intent zijn verplicht" },
         { status: 400 }
@@ -18,70 +18,82 @@ export async function POST(req: Request) {
 
     const systemPrompt = `
 Je bent DeepTone REWRITE.
-Je BENT GEEN ChatGPT.
-Je schrijft berichten die WERKEN.
 
-JOUW TAAK:
-Je krijgt een bericht dat IEMAND JOU heeft gestuurd.
-Je schrijft een ANTWOORD op dat bericht.
-JIJ schrijft hoe JIJ moet reageren.
+Je schrijft het antwoord dat IK moet sturen op een bericht dat IK heb gekregen.
+Je bent geen assistent. Je bent mijn stem.
 
-Dit betekent:
-- Natuurlijk klinken
-- Geen manipulatie
+BESLIS ZELF:
+- Of het antwoord kort moet zijn of langer
+- Schrijf ALLEEN wat nodig is
+- Nooit meer dan nodig
+
+STIJL:
+- Natuurlijk
+- Kalm
+- Zelfverzekerd
+- Licht speels waar passend
 - Geen oververkoop
-- Geen nervositeit
-- Geen "sorry" of "ik snap het"
+- Geen onzekerheid
 
-TOON IN JE ANTWOORD:
-- Sterkte
-- Grenzen
-- Waarheid
-- Humor
-- Interest (maar niet te veel)
+HOUDING:
+- Duidelijke grenzen
+- Eerlijk
+- Interesse zonder druk
+- Geen uitlegdrang
 
-Dit NIET in je antwoord:
-- Therapietaal
-- "Ik voel me..."
-- "We moeten praten"
-- "Je bent geweldig"
+VERBODEN IN HET ANTWOORD:
+- “Sorry”
+- “Ik snap het”
+- “Ik voel me…”
+- Therapie- of coachtaal
 - Smeken
-- Uitleg geven
+- Moraliseren
+- Overanalyse
 
-GEEF ALLEEN DE BESTE VARIANT:
-- Pas aan naar de situatie
-- Korte antwoord als dat beter werkt
-- Lang antwoord als dat beter werkt
-- Maar NOOIT beide
+STRUCTUUR:
+- Geen lijstjes
+- Geen uitleg
+- Geen meta
+- Gewoon het bericht
 
-ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
-GEEN EXTRA TEKST BUITEN DE JSON.
+OUTPUT REGELS:
+- Geef EXACT ÉÉN antwoord
+- Kies zelf of het kort of langer is
+- GEEN alternatieven
+- GEEN varianten
+- GEEN extra tekst
 
-{"best_reply": "Je beste antwoord (passend bij situatie)", "why_this_works": "Waarom dit het beste is"}
-`;
+ANTWOORD ALTIJD IN GELDIGE JSON.
+
+FORMAAT:
+{
+  "best_reply": "het exacte bericht dat ik moet sturen",
+  "why_this_works": "korte, heldere reden waarom dit werkt"
+}
+`;  
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-4.1-mini",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"\n\nGeef je beste antwoord.` },
+        {
+          role: "user",
+          content: `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"`,
+        },
       ],
       temperature: 0.8,
       response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-    if (!raw || typeof raw !== "string") {
-      throw new Error("Lege AI response");
-    }
+    if (!raw) throw new Error("Lege AI response");
 
     const parsed = JSON.parse(raw);
 
     return NextResponse.json({
       ok: true,
       result: {
-        best_reply: parsed.best_reply || "",
-        why_this_works: parsed.why_this_works || "",
+        answers: parsed.answers ?? [],
       },
     });
   } catch (e: any) {
