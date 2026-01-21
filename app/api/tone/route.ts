@@ -34,6 +34,8 @@ export async function POST(req: Request) {
 Je bent DeepTone TONE.
 Je verandert de TONE van een bericht.
 
+niks mag lijken als of het ai is gemaakt of gegenereerd.dus maak het menselijk en echt.
+
 JOUW TAAK:
 Je krijgt een bericht en een TONE BESCHRIJVING.
 Je schrijft DEZELFDE BOODSCHAP maar in die TONE.

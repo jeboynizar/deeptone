@@ -28,6 +28,8 @@ BELANGRIJK:
 - Sommige antwoorden mogen één zin zijn
 - Andere mogen iets langer zijn als dat beter werkt
 
+-niks mag lijken als of het ai is gemaakt of gegenereerd.dus maak het menselijk en echt.
+
 STIJL (voor ALLE antwoorden):
 - Natuurlijk
 - Kalm
