@@ -7,7 +7,6 @@ import {
   clearDashboard,
   type DashboardItem,
 } from "@/lib/dashboard";
-import IosInstallHint from "@/components/IosInstallHint";
 
 const TOOL_COLORS: Record<string, string> = {
   rewrite: "border-purple-500/40 bg-purple-600/10",
@@ -19,9 +18,21 @@ const TOOL_COLORS: Record<string, string> = {
 export default function DashboardPage() {
   const [items, setItems] = useState<DashboardItem[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
+  const [showIosHint, setShowIosHint] = useState(false);
 
   useEffect(() => {
     setItems(getDashboard());
+
+    // 🔍 iOS install detectie (keihard)
+    const ua = navigator.userAgent.toLowerCase();
+    const isIos = /iphone|ipad|ipod/.test(ua);
+    const isStandalone =
+      (navigator as any).standalone === true ||
+      window.matchMedia("(display-mode: standalone)").matches;
+
+    if (isIos && !isStandalone) {
+      setShowIosHint(true);
+    }
   }, []);
 
   function copy(text: string, id: string) {
@@ -60,10 +71,23 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* ✅ iOS install hint */}
-        <IosInstallHint />
+        {/* 🔔 iOS INSTALL HINT — ZIT NU HIER, IN DE PAGINA */}
+        {showIosHint && (
+          <div className="mb-6 rounded-xl border border-slate-700 bg-slate-900 p-4 text-slate-200">
+            <p className="font-semibold mb-1">
+              Voeg toe aan beginscherm
+            </p>
+            <p className="text-sm text-slate-400">
+              Tik op <span className="font-medium text-white">Delen</span> →
+              <span className="font-medium text-white">
+                {" "}
+                Zet op beginscherm
+              </span>
+            </p>
+          </div>
+        )}
 
-        {/* EMPTY STATE */}
+        {/* EMPTY */}
         {items.length === 0 && (
           <div className="mt-8 border border-slate-800 rounded-2xl p-10 text-center text-slate-400">
             Nog geen resultaten opgeslagen.
