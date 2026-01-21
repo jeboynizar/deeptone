@@ -9,7 +9,6 @@ import ToolCard from "@/components/ToolCard";
 import ToolGrid from "@/components/ToolGrid";
 import InfoHelpFloating from "@/components/InfoHelpFloating";
 
-
 function prettyTool(t: string) {
   const map: Record<string, string> = {
     flirt: "Flirt",
@@ -17,8 +16,22 @@ function prettyTool(t: string) {
     strategie: "Strategie",
     timeline: "Timeline",
     rewrite: "Rewrite",
+    tone: "Tone",
   };
   return map[t] || t;
+}
+
+// ✅ extra: wat doet elke tool (kort + duidelijk)
+function toolReason(t: string) {
+  const map: Record<string, string> = {
+    flirt: "Gebruik dit als je spanning of aantrekkingskracht wil verhogen.",
+    rewrite: "Gebruik dit als je iets wil zeggen zonder drama of uitleg.",
+    toxicity: "Gebruik dit als je twijfelt of er manipulatie/druk speelt.",
+    strategie: "Gebruik dit als je wil weten wat slim is qua timing en positie.",
+    timeline: "Gebruik dit als je wil zien waar dit contact naartoe beweegt.",
+    tone: "Gebruik dit als de inhoud klopt, maar je toon anders moet.",
+  };
+  return map[t] || "";
 }
 
 export default function AnalyzeClient() {
@@ -40,9 +53,7 @@ export default function AnalyzeClient() {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
         <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">
-            Je moet inloggen
-          </h1>
+          <h1 className="text-4xl font-bold">Je moet inloggen</h1>
           <p className="text-slate-400 text-lg">
             DeepTone is alleen voor ingelogde gebruikers.
           </p>
@@ -77,6 +88,14 @@ export default function AnalyzeClient() {
       return;
     }
 
+    if (!canRun) {
+      setError("Plak iets meer tekst (minimaal 5 tekens).");
+      setShake(true);
+      textareaRef.current?.focus();
+      setTimeout(() => setShake(false), 300);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -98,8 +117,15 @@ export default function AnalyzeClient() {
   }
 
   function goToNextTool() {
+    if (!nextTool) return;
     sessionStorage.setItem("deeptone_input", text);
     router.push(`/${nextTool.toLowerCase()}`);
+  }
+
+  // ✅ nieuw: toon aanpassen
+  function goToTone() {
+    sessionStorage.setItem("deeptone_input", text);
+    router.push("/tone");
   }
 
   return (
@@ -142,7 +168,10 @@ export default function AnalyzeClient() {
                   </button>
 
                   <button
-                    onClick={() => router.push("/rewrite")}
+                    onClick={() => {
+                      sessionStorage.setItem("deeptone_input", text);
+                      router.push("/rewrite");
+                    }}
                     className="sm:w-[220px] py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                   >
                     Direct naar Rewrite
@@ -177,6 +206,7 @@ export default function AnalyzeClient() {
                   <h3 className="text-sm font-semibold text-blue-300 mb-3">
                     ➡️ Volgende stap
                   </h3>
+
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                       <p className="text-slate-200 text-sm mb-1">
@@ -185,7 +215,14 @@ export default function AnalyzeClient() {
                       <p className="text-lg font-bold text-white mb-2">
                         {prettyTool(nextTool)}
                       </p>
-                      <p className="text-slate-400 text-sm">
+
+                      {/* ✅ nieuw: wat doet deze tool */}
+                      <p className="text-slate-300 text-sm">
+                        {toolReason(nextTool)}
+                      </p>
+
+                      {/* ✅ bestaand: waarom dit nu */}
+                      <p className="text-slate-500 text-sm mt-2">
                         {result.why_this_tool}
                       </p>
                     </div>
@@ -197,6 +234,7 @@ export default function AnalyzeClient() {
                       >
                         Ga naar {prettyTool(nextTool)}
                       </button>
+
                       <button
                         onClick={() => {
                           sessionStorage.setItem("deeptone_input", text);
@@ -206,18 +244,40 @@ export default function AnalyzeClient() {
                       >
                         Rewrite
                       </button>
+
+                      {/* ✅ nieuw: tone knop */}
+                      <button
+                        onClick={goToTone}
+                        className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition whitespace-nowrap"
+                      >
+                        🎭 Tone
+                      </button>
                     </div>
                   </div>
+
+                  {/* ✅ nieuw: mini uitleg tone */}
+                  <p className="text-slate-500 text-xs mt-3">
+                    Tip: gebruik Tone als je boodschap klopt, maar je anders wil overkomen.
+                  </p>
                 </div>
               </div>
             )}
 
             <style jsx global>{`
               @keyframes shake {
-                0%, 100% { transform: translateX(0); }
-                25% { transform: translateX(-6px); }
-                50% { transform: translateX(6px); }
-                75% { transform: translateX(-4px); }
+                0%,
+                100% {
+                  transform: translateX(0);
+                }
+                25% {
+                  transform: translateX(-6px);
+                }
+                50% {
+                  transform: translateX(6px);
+                }
+                75% {
+                  transform: translateX(-4px);
+                }
               }
             `}</style>
           </div>
@@ -273,6 +333,17 @@ export default function AnalyzeClient() {
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Timeline
+                </button>
+
+                {/* ✅ nieuw: Tone in snelle acties */}
+                <button
+                  onClick={() => {
+                    sessionStorage.setItem("deeptone_input", text);
+                    router.push("/tone");
+                  }}
+                  className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition col-span-2"
+                >
+                  🎭 Tone aanpassen
                 </button>
               </div>
             </ToolCard>

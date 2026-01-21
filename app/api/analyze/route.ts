@@ -1,96 +1,73 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-export const runtime = "nodejs";
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY!,
+});
 
 export async function POST(req: Request) {
-  const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY!,
-  });
-
   try {
-    const body = await req.json();
-    const text = body?.text;
+    const { text } = await req.json();
 
-    if (typeof text !== "string" || text.trim().length < 5) {
+    if (!text || text.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: "Tekst ontbreekt of is te kort" },
+        { ok: false, error: "Tekst ontbreekt" },
         { status: 400 }
       );
     }
 
     const systemPrompt = `
 Je bent DeepTone ANALYZER.
-Je bent geen therapeut. Je bent geen chatbot. Je bent een strategist.
+Je leest een gesprek en beslist WAT NU HET SLIMST IS.
 
-Je taak:
-- Lees wat hier ÉCHT speelt
-- Negeer het oppervlakkige
-- Geef ÉÉN harde conclusie
-- Stuur naar de juiste tool
+Je doet:
+1. Benoem wat er écht speelt
+2. Benoem het signaal (macht / interesse / spanning / controle)
+3. Kies EXACT ÉÉN beste volgende tool
+4. Leg uit waarom die tool logisch is
+5. Geef aan of TONE aanpassen ook een optie is
 
-TOON GEEN:
-- Empathie
-- Uitleg
-- Nuance
-- Multiple perspectief
+TOOLS:
+- flirt → spanning / aantrekkingskracht verhogen
+- rewrite → zelfverzekerd en rustig reageren
+- strategie → controle, timing en positie bepalen
+- toxicity → manipulatie of druk herkennen
+- timeline → zien waar dit naartoe gaat
+- tone → inhoud klopt, maar toon moet anders
 
-TOON WEL:
-- Wat de persoon doet (niet wat ze zeggen)
-- Wat je positie is
-- Wat dit betekent
-- Wat je MOET doen
+REGELS:
+- Kies maar één hoofdtool
+- Kort, duidelijk, geen therapietaal
+- Geen emotionele uitleg
 
-KIES ÉÉN VAN DEZE TOOLS:
-- flirt (als spanning/interesse opbouwen de move is)
-- toxicity (als er manipulatie/controle in zit)
-- strategie (als je macht of timing moet spelen)
-- timeline (als je moet zien hoe dit evolueert)
-- rewrite (als je beter moet communiceren)
-
-ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
-GEEN EXTRA TEKST.
-GEEN PUNTJES.
+ANTWOORD ALLEEN IN JSON:
 
 {
-  "core_issue": "Wat speelt hier écht (1 zin, geen BS)",
-  "signal": "Wat doet diegene concreet (gedrag, niet woorden)",
-  "best_next_tool": "flirt | toxicity | strategie | timeline | rewrite",
-  "why_this_tool": "Waarom dit je volgende stap is (1 zin, direct)",
-  "what_to_do_now": "Wat je vandaag doet (concreet, niet motivatie)"
+  "core_issue": "...",
+  "signal": "...",
+  "best_next_tool": "flirt | rewrite | strategie | toxicity | timeline",
+  "why_this_tool": "...",
+  "tone_is_useful": true | false,
+  "tone_reason": "..."
 }
 `;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
+      temperature: 0.6,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: text },
       ],
-      temperature: 0.7,
-      response_format: { type: "json_object" },
     });
 
     const raw = completion.choices[0]?.message?.content;
-    if (typeof raw !== "string") {
-      return NextResponse.json(
-        { ok: false, error: "AI gaf geen geldige response" },
-        { status: 500 }
-      );
-    }
+    if (!raw) throw new Error("Geen AI response");
 
     const parsed = JSON.parse(raw);
 
-    return NextResponse.json({
-      ok: true,
-      result: {
-        core_issue: parsed.core_issue || "",
-        signal: parsed.signal || "",
-        best_next_tool: parsed.best_next_tool || "rewrite",
-        why_this_tool: parsed.why_this_tool || "",
-        what_to_do_now: parsed.what_to_do_now || "",
-      },
-    });
+    return NextResponse.json({ ok: true, result: parsed });
   } catch (e: any) {
     return NextResponse.json(
       { ok: false, error: e.message || "Server error" },
