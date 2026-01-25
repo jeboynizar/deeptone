@@ -1,26 +1,22 @@
-import { describe, it, expect, vi } from "vitest";
-import * as ai from "../ai/analyzeAI";
+import { describe, it, expect } from "vitest";
+import { parseAnalyzeResult } from "../ai/analyzeAI";
 
-describe("Analyzer AI call", () => {
-  it("roept de AI-functie aan bij analyse", async () => {
-    const spy = vi
-      .spyOn(ai, "analyzeText")
-      .mockResolvedValue(
-        JSON.stringify({
-          core_issue: "onduidelijkheid",
-          signal: "twijfel",
-          best_next_tool: "strategie",
-          why_this_tool: "beslissing nodig",
-          what_to_do_now: "niet reageren"
-        })
-      );
 
-    const result = await ai.analyzeText("test gesprek");
+describe("Analyzer business logic", () => {
+  it("parsed AI response correct en kiest juiste tool", () => {
+    const raw = JSON.stringify({
+      core_issue: "onduidelijkheid",
+      signal: "twijfel",
+      best_next_tool: "strategie",
+      why_this_tool: "er moet een beslissing komen",
+      what_to_do_now: "niet reageren",
+    });
 
-    expect(spy).toHaveBeenCalledOnce();
-    expect(spy).toHaveBeenCalledWith("test gesprek");
-    expect(result).toContain("strategie");
+    const result = parseAnalyzeResult(raw);
 
-    spy.mockRestore();
+    expect(result.core_issue).toBe("onduidelijkheid");
+    expect(result.signal).toBe("twijfel");
+    expect(result.best_next_tool).toBe("strategie");
+    expect(result.why_this_tool).toContain("beslissing");
   });
 });
