@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useUser } from "@clerk/nextjs";
 
 const personas = [
   {
@@ -69,47 +69,27 @@ const personas = [
 
 export default function HomeClient() {
   const router = useRouter();
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    setLoggedIn(localStorage.getItem("deeptone_logged_in") === "true");
-  }, []);
+  const { isSignedIn } = useUser();
 
   function go(href: string) {
-    if (!loggedIn) {
-      localStorage.setItem("deeptone_redirect_after_login", href);
-      router.push("/login");
-      return;
-    }
+    // 👉 Middleware beslist:
+    // - niet ingelogd → /sign-in
+    // - ingelogd → door
     router.push(href);
   }
 
   return (
     <main className="min-h-screen bg-black text-white">
-      {/* HEADER */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <span className="font-bold text-lg">
-            Deep<span className="text-blue-500">Tone</span>
-          </span>
-
-          <button
-            onClick={() => router.push(loggedIn ? "/dashboard" : "/login")}
-            className="text-sm text-slate-300 hover:text-white"
-          >
-            {loggedIn ? "Dashboard" : "Inloggen"}
-          </button>
-        </div>
-      </header>
-
       {/* HERO */}
       <section className="relative min-h-screen flex items-center justify-center px-6 pt-32">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-black to-black" />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
-                          w-[900px] h-[900px] rounded-full
-                          bg-gradient-to-tr from-red-500/25 via-blue-500/10 to-transparent
-                          blur-3xl" />
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
+                       w-[900px] h-[900px] rounded-full
+                       bg-gradient-to-tr from-red-500/25 via-blue-500/10 to-transparent
+                       blur-3xl"
+          />
         </div>
 
         <motion.div
@@ -164,7 +144,7 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* OVERGANG (FIX) */}
+      {/* OVERGANG */}
       <div className="relative h-32 bg-black">
         <div className="absolute inset-0 bg-gradient-to-b from-black via-black/80 to-transparent" />
       </div>
@@ -172,14 +152,13 @@ export default function HomeClient() {
       {/* BIG CTA */}
       <section className="relative py-40 overflow-hidden bg-black">
         <div className="absolute inset-0">
-          {/* glow */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-[900px] h-[900px] rounded-full
-                            bg-gradient-to-tr from-yellow-400/30 via-orange-300/20 to-transparent
-                            blur-3xl" />
+            <div
+              className="w-[900px] h-[900px] rounded-full
+                         bg-gradient-to-tr from-yellow-400/30 via-orange-300/20 to-transparent
+                         blur-3xl"
+            />
           </div>
-
-          {/* vignette */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black" />
         </div>
 
@@ -205,7 +184,6 @@ export default function HomeClient() {
         </motion.div>
       </section>
 
-      {/* FOOTER */}
       <footer className="pb-12 text-center text-slate-500 text-sm">
         DeepTone analyseert taal, geen mensen. Alles blijft privé.
       </footer>

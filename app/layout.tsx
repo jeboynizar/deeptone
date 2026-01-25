@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
+import AppHeader from "@/components/AppHeader";
+
+
 
 const inter = Inter({
   variable: "--font-inter",
@@ -36,6 +39,7 @@ export default function RootLayout({
         <head>
           <link rel="manifest" href="/manifest.json" />
           <meta name="theme-color" content="#020617" />
+          
         </head>
         <body className={`${inter.variable} antialiased bg-slate-950`}>
           {children}
