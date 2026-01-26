@@ -11,7 +11,6 @@ import {
   SignedIn,
   SignedOut,
   RedirectToSignIn,
-  UserButton,
 } from "@clerk/nextjs";
 
 export const dynamic = "force-dynamic";
@@ -54,10 +53,6 @@ export default function AppLayout({
 
           <GlowWrapper>
             <div className="flex-1 relative">
-              <header className="absolute right-4 top-4 z-50">
-                <UserButton />
-              </header>
-
               <div className="px-10 py-8 max-w-6xl mx-auto">
                 {children}
               </div>

@@ -55,9 +55,9 @@ export default function DashboardPage() {
         {/* HEADER */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <p className="text-sm uppercase tracking-[0.18em] text-slate-400">Hallo {firstName}</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-slate-400">Welkom terug, {firstName}</p>
             <h1 className="text-4xl font-extrabold">Jouw dashboard</h1>
-            <p className="text-slate-400 mt-1">Beste antwoorden & inzichten op een rij</p>
+            <p className="text-slate-400 mt-1">Alles wat je hebt opgeslagen, op één plek.</p>
           </div>
 
           {items.length > 0 && (

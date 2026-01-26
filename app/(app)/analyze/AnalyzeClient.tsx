@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import PageShell from "@/components/pageshell";
@@ -47,6 +47,14 @@ export default function AnalyzeClient() {
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
   const canRun = text.trim().length >= 5;
+
+  // Prefill when coming from other tools
+  useEffect(() => {
+    const cached = sessionStorage.getItem("deeptone_input");
+    if (cached && !text) {
+      setText(cached);
+    }
+  }, [text]);
 
   // Redirect naar login als niet ingelogd
   if (isLoaded && !isSignedIn) {

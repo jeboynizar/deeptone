@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
 
@@ -19,6 +19,14 @@ export default function RewriteClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
+
+  // Prefill from previous tool (Analyzer etc.)
+  useEffect(() => {
+    const cached = sessionStorage.getItem("deeptone_input");
+    if (cached && !text) {
+      setText(cached);
+    }
+  }, [text]);
 
   async function runRewrite() {
     if (!text.trim() || !intent.trim()) {
