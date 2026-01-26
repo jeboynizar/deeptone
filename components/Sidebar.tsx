@@ -30,7 +30,7 @@ export default function Sidebar() {
       <div className="lg:hidden fixed top-4 left-4 z-50">
         <button
           onClick={() => setOpen(!open)}
-          className="bg-slate-900 border border-slate-700 text-white p-2 rounded-lg hover:bg-slate-800"
+          className="bg-black/70 backdrop-blur border border-slate-800 text-white p-2 rounded-xl hover:border-slate-600 shadow-lg shadow-black/30"
         >
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -38,14 +38,21 @@ export default function Sidebar() {
 
       {/* SIDEBAR */}
       <aside
-        className={`fixed lg:static left-0 top-0 h-screen w-64 bg-slate-900 border-r border-slate-800 transition-transform duration-300 z-40 ${
+        className={`fixed lg:static left-0 top-0 h-screen w-64 bg-gradient-to-b from-slate-950 via-black to-slate-950 border-r border-slate-800/80 backdrop-blur-xl transition-transform duration-300 z-40 shadow-[0_20px_60px_rgba(0,0,0,0.45)] ${
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         {/* LOGO */}
-        <div className="p-6 border-b border-slate-800">
-          <h1 className="text-2xl font-extrabold text-white">DeepTone</h1>
-          <p className="text-slate-400 text-xs mt-1">Lees wat niet wordt gezegd</p>
+        <div className="p-6 border-b border-slate-800/80">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-indigo-500 to-sky-400 text-black font-bold shadow-lg shadow-blue-500/35">
+              DT
+            </span>
+            <div>
+              <h1 className="text-xl font-extrabold text-white tracking-tight">DeepTone</h1>
+              <p className="text-slate-400 text-xs mt-0.5">Lees wat niet wordt gezegd</p>
+            </div>
+          </div>
         </div>
 
         {/* TOOLS */}
@@ -55,10 +62,10 @@ export default function Sidebar() {
               key={tool.href}
               href={tool.href}
               onClick={() => setOpen(false)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg font-semibold transition ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition ${
                 isActive(tool.href)
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? "bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-500/30 border border-blue-400/20"
+                  : "text-slate-200 border border-transparent hover:border-slate-700 hover:bg-slate-900/70"
               }`}
             >
               <span className="text-xl">{tool.icon}</span>
@@ -68,9 +75,9 @@ export default function Sidebar() {
         </nav>
 
         {/* LOGOUT */}
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-slate-800/80">
           <SignOutButton redirectUrl="/sign-in">
-            <button className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition">
+            <button className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition shadow-lg shadow-red-600/25">
               Uitloggen
             </button>
           </SignOutButton>

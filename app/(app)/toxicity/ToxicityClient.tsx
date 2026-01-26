@@ -66,30 +66,24 @@ export default function ToxicityClient() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-b from-blue-950 via-black to-black px-6 py-10 text-white">
+      <div className="max-w-5xl mx-auto space-y-10">
         {/* HEADER */}
-        <div className="mb-8">
-          <Link href="/dashboard" className="text-red-400 text-sm font-semibold">
+        <div className="space-y-2">
+          <Link href="/dashboard" className="text-red-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold text-white mt-2">
-            Toxicity
-          </h1>
-          <p className="text-slate-300 text-lg">
-            Zie wat er misgaat — en hoe je sterk blijft
-          </p>
+          <h1 className="text-4xl font-extrabold">Toxicity</h1>
+          <p className="text-slate-300 text-lg">Zie wat er misgaat — en hoe je sterk blijft</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* INPUT */}
           <div className="space-y-6">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <label className="text-white font-bold mb-2 block">
-                Hun bericht
-              </label>
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
+              <label className="text-white font-semibold mb-2 block">Hun bericht</label>
               <textarea
-                className="w-full h-40 bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white resize-none"
+                className="w-full h-40 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-red-500/40"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Plak het bericht of gesprek"
@@ -97,7 +91,7 @@ export default function ToxicityClient() {
             </div>
 
             {error && (
-              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+              <div className="rounded-xl border border-red-500/60 bg-red-500/15 p-4 text-red-100">
                 {error}
               </div>
             )}
@@ -105,7 +99,7 @@ export default function ToxicityClient() {
             <button
               onClick={runToxicity}
               disabled={loading}
-              className="w-full bg-red-600 hover:bg-red-700 py-4 rounded-lg font-bold flex justify-center gap-2"
+              className="w-full rounded-xl bg-gradient-to-r from-red-500 to-rose-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-red-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
               {loading ? "Analyseert…" : <>Analyseer <ArrowRight /></>}
             </button>
@@ -114,45 +108,35 @@ export default function ToxicityClient() {
           {/* OUTPUT */}
           <div className="space-y-6">
             {!result && !loading && (
-              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400 text-center">
+              <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
                 Plak een bericht om inzicht te krijgen
               </div>
             )}
 
             {result && (
               <>
-                <Block title="🚩 Wat hier misgaat">
-                  {result.toxic_signals}
-                </Block>
+                <Block title="🚩 Wat hier misgaat">{result.toxic_signals}</Block>
 
-                <Block title="🕳 Verborgen dynamiek">
-                  {result.hidden_dynamic}
-                </Block>
+                <Block title="🕳 Verborgen dynamiek">{result.hidden_dynamic}</Block>
 
-                <Block title="⚠️ Risico als je dit negeert">
-                  {result.risk_if_you_ignore}
-                </Block>
+                <Block title="⚠️ Risico als je dit negeert">{result.risk_if_you_ignore}</Block>
 
-                <div className="bg-red-600/20 border border-red-500 rounded-xl p-8">
-                  <h3 className="text-red-300 font-bold text-sm uppercase mb-3">
-                    Beste reactie
-                  </h3>
+                <div className="rounded-2xl border border-red-500/50 bg-red-500/15 p-8">
+                  <h3 className="text-red-200 font-bold text-sm uppercase mb-3">Beste reactie</h3>
                   <p className="whitespace-pre-line text-lg text-white leading-relaxed mb-6">
                     {result.best_reply}
                   </p>
 
                   <button
                     onClick={copyAndSave}
-                    className="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg flex justify-center gap-2"
+                    className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                   >
                     {copied ? <Check /> : <Copy />}
                     {copied ? "Gekopieerd & opgeslagen" : "Gebruik deze reactie"}
                   </button>
                 </div>
 
-                <Block title="Waarom dit werkt">
-                  {result.why_this_works}
-                </Block>
+                <Block title="Waarom dit werkt">{result.why_this_works}</Block>
               </>
             )}
           </div>
@@ -172,7 +156,7 @@ function Block({
   children: string;
 }) {
   return (
-    <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
+    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-8">
       <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">
         {title}
       </h3>

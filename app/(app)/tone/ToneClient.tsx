@@ -5,14 +5,7 @@ import { ArrowRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
 import { saveToDashboard } from "@/lib/dashboard";
 
-export default function ToneClient() {
-  const [text, setText] = useState("");
-  const [customTone, setCustomTone] = useState("");
-  const [result, setResult] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [error, setError] = useState("");
-  const QUICK_TONES = [
+const QUICK_TONES = [
   { label: "Zakelijk", value: "zakelijk en professioneel" },
   { label: "Zelfverzekerd", value: "zelfverzekerd en rustig" },
   { label: "Vriendelijk", value: "vriendelijk en open" },
@@ -20,6 +13,23 @@ export default function ToneClient() {
   { label: "Speels", value: "licht speels en ontspannen" },
   { label: "Kort", value: "kort en direct" },
 ];
+
+const quickTones = [
+  "zakelijk en kort",
+  "zelfverzekerd en rustig",
+  "boos en stellig",
+  "vriendelijk maar afstandelijk",
+  "speels en licht",
+  "formeel en respectvol",
+];
+
+export default function ToneClient() {
+  const [text, setText] = useState("");
+  const [customTone, setCustomTone] = useState("");
+  const [result, setResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
 
   const canRun = text.trim().length > 3 && customTone.trim().length > 3;
 
@@ -37,10 +47,7 @@ export default function ToneClient() {
       const res = await fetch("/api/tone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          customTone,
-        }),
+        body: JSON.stringify({ text, customTone }),
       });
 
       const data = await res.json();
@@ -66,7 +73,7 @@ export default function ToneClient() {
     saveToDashboard({
       id: crypto.randomUUID(),
       tool: "tone",
-      label: result.tone_description,
+      label: result.tone_description ?? "Tone",
       text: result.tone_version,
       meta: "Tone Changer",
       createdAt: new Date().toISOString(),
@@ -75,87 +82,70 @@ export default function ToneClient() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  const quickTones = [
-    "zakelijk en kort",
-    "zelfverzekerd en rustig",
-    "boos en stellig",
-    "vriendelijk maar afstandelijk",
-    "speels en licht",
-    "formeel en respectvol",
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-b from-blue-950 via-black to-black px-6 py-10 text-white">
+      <div className="max-w-5xl mx-auto space-y-10">
         {/* HEADER */}
-        <div className="mb-8">
-          <Link href="/dashboard" className="text-blue-400 text-sm font-semibold">
+        <div className="space-y-2">
+          <Link href="/dashboard" className="text-blue-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold text-white mt-2">
-            Tone Changer
-          </h1>
-          <p className="text-slate-300 text-lg">
-            Zeg exact hetzelfde — maar laat het anders voelen
-          </p>
+          <h1 className="text-4xl font-extrabold">Tone Changer</h1>
+          <p className="text-slate-300 text-lg">Zeg exact hetzelfde — maar laat het anders voelen</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* INPUT */}
           <div className="space-y-6">
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <label className="text-white font-bold mb-2 block">
-                Originele tekst
-              </label>
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
+              <label className="text-white font-semibold mb-2 block">Originele tekst</label>
               <textarea
-                className="w-full h-32 bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white resize-none"
+                className="w-full h-32 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
                 placeholder="Typ of plak het bericht"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
             </div>
 
-           <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 space-y-4">
-  <label className="text-white font-bold block">
-    Gewenste tone
-  </label>
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6 space-y-4">
+              <label className="text-white font-semibold block">Gewenste tone</label>
 
-  <input
-    className="w-full bg-slate-700/50 border border-slate-600 rounded-lg p-4 text-white"
-    value={customTone}
-    onChange={(e) => setCustomTone(e.target.value)}
-    placeholder="bv. zakelijk, speels, streng"
-  />
+              <input
+                className="w-full bg-black/30 border border-slate-800 rounded-xl p-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+                value={customTone}
+                onChange={(e) => setCustomTone(e.target.value)}
+                placeholder="bv. zakelijk, speels, streng"
+              />
 
-  {/* QUICK TONES — PERFECT VOOR MOBIEL */}
-  <div className="grid grid-cols-2 gap-2">
-    {QUICK_TONES.map((tone) => (
-      <button
-        key={tone.value}
-        onClick={() => setCustomTone(tone.value)}
-        className={`py-2 px-3 rounded-lg text-sm font-semibold transition
-          ${
-            customTone === tone.value
-              ? "bg-blue-600 text-white"
-              : "bg-slate-700/50 text-slate-200 hover:bg-slate-700"
-          }`}
-      >
-        {tone.label}
-      </button>
-    ))}
-  </div>
-</div>
+              <div className="grid grid-cols-2 gap-2">
+                {QUICK_TONES.map((tone) => (
+                  <button
+                    key={tone.value}
+                    onClick={() => setCustomTone(tone.value)}
+                    className={`py-2 px-3 rounded-xl text-sm font-semibold transition ${
+                      customTone === tone.value
+                        ? "bg-blue-600 text-white shadow-lg shadow-blue-500/25"
+                        : "bg-slate-900/70 border border-slate-800 text-slate-200 hover:bg-slate-800"
+                    }`}
+                  >
+                    {tone.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-
-            {/* QUICK TONES */}
-            <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-              <p className="text-white font-bold mb-3">Snelle keuzes</p>
+            <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
+              <p className="text-white font-semibold mb-3">Snelle keuzes</p>
               <div className="grid grid-cols-2 gap-2">
                 {quickTones.map((tone) => (
                   <button
                     key={tone}
                     onClick={() => setCustomTone(tone)}
-                    className="bg-slate-700/50 hover:bg-slate-700 border border-slate-600 rounded-lg py-2 px-3 text-sm text-white font-semibold"
+                    className={`py-2 px-3 rounded-xl text-sm font-semibold transition ${
+                      customTone === tone
+                        ? "bg-blue-600 text-white shadow-lg shadow-blue-500/25"
+                        : "bg-slate-900/70 border border-slate-800 text-slate-200 hover:bg-slate-800"
+                    }`}
                   >
                     {tone}
                   </button>
@@ -164,7 +154,7 @@ export default function ToneClient() {
             </div>
 
             {error && (
-              <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 text-red-200">
+              <div className="rounded-xl border border-red-500/60 bg-red-500/15 p-4 text-red-100">
                 {error}
               </div>
             )}
@@ -172,7 +162,7 @@ export default function ToneClient() {
             <button
               onClick={runTone}
               disabled={loading || !canRun}
-              className="w-full bg-blue-600 hover:bg-blue-700 py-4 rounded-lg font-bold flex justify-center gap-2"
+              className="w-full rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-blue-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
               {loading ? "Denkt…" : <>Verander tone <ArrowRight /></>}
             </button>
@@ -181,46 +171,33 @@ export default function ToneClient() {
           {/* OUTPUT */}
           <div className="space-y-6">
             {!result && !loading && (
-              <div className="h-full flex items-center justify-center border border-slate-700 rounded-xl p-6 text-slate-400 text-center">
+              <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
                 Kies een tone om het resultaat te zien
               </div>
             )}
 
             {result && (
               <>
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-8">
-                  <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">
-                    Origineel
-                  </h3>
-                  <p className="text-white whitespace-pre-line">
-                    {result.original}
-                  </p>
+                <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-8">
+                  <h3 className="text-slate-300 font-bold text-sm uppercase mb-3">Nieuwe tone</h3>
+                  <p className="text-white whitespace-pre-line leading-relaxed">{result.tone_version}</p>
                 </div>
 
-                <div className="bg-blue-600/20 border border-blue-500 rounded-xl p-8">
-                  <h3 className="text-blue-200 font-bold text-sm uppercase mb-3">
-                    Nieuwe tone
-                  </h3>
-                  <p className="text-white text-lg font-semibold whitespace-pre-line">
-                    {result.tone_version}
-                  </p>
+                <div className="rounded-2xl border border-blue-500/50 bg-blue-500/15 p-8">
+                  <h3 className="text-blue-200 font-bold text-sm uppercase mb-3">Waarom dit werkt</h3>
+                  <p className="text-white whitespace-pre-line leading-relaxed">{result.why_this_works}</p>
+                </div>
 
+                <div className="rounded-2xl border border-emerald-500/50 bg-emerald-500/15 p-8">
+                  <h3 className="text-emerald-200 font-bold text-sm uppercase mb-3">Tip</h3>
+                  <p className="text-white whitespace-pre-line leading-relaxed">{result.tip}</p>
                   <button
                     onClick={handleCopy}
-                    className="mt-6 w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg flex justify-center gap-2"
+                    className="mt-4 w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                   >
                     {copied ? <Check /> : <Copy />}
-                    {copied ? "Opgeslagen & gekopieerd" : "Kopieer & bewaar"}
+                    {copied ? "Gekopieerd" : "Gebruik deze versie"}
                   </button>
-                </div>
-
-                <div className="bg-green-500/20 border border-green-500 rounded-xl p-8">
-                  <h3 className="text-green-200 font-bold text-sm uppercase mb-3">
-                    Waarom dit werkt
-                  </h3>
-                  <p className="text-green-50 whitespace-pre-line">
-                    {result.why_this_works}
-                  </p>
                 </div>
               </>
             )}
