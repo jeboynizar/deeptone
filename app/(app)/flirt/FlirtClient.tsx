@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { saveToDashboard } from "@/lib/dashboard";
 import type { DashboardItem } from "@/lib/dashboard";
@@ -23,11 +24,12 @@ export default function FlirtClient() {
   const [error, setError] = useState("");
   const [data, setData] = useState<FlirtResult | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const { lang, isEn } = useLanguage();
 
 
   async function runFlirt() {
     if (!text.trim()) {
-      setError("Plak een bericht om te reageren");
+      setError(isEn ? "Paste a message to respond to" : "Plak een bericht om te reageren");
       return;
     }
 
@@ -39,7 +41,7 @@ export default function FlirtClient() {
       const res = await fetch("/api/flirt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, language: lang }),
       });
 
       const data = await res.json();
@@ -70,7 +72,7 @@ export default function FlirtClient() {
         {/* HEADER */}
         <div className="space-y-2">
           <Link href="/dashboard" className="text-pink-300 text-sm font-semibold hover:text-white">
-            ← Terug
+            ← {isEn ? "Back" : "Terug"}
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-4xl font-extrabold">Flirt</h1>
@@ -83,15 +85,17 @@ export default function FlirtClient() {
               <HelpCircle size={18} />
             </button>
           </div>
-          <p className="text-slate-300 text-lg">Kies hoe je spanning opbouwt — zonder needy te worden</p>
+          <p className="text-slate-300 text-lg">
+            {isEn ? "Build tension — without being needy" : "Kies hoe je spanning opbouwt — zonder needy te worden"}
+          </p>
 
           {showHelp && (
             <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
-              <p className="font-semibold text-white">Hoe gebruik je Flirt?</p>
+              <p className="font-semibold text-white">{isEn ? "How to use Flirt" : "Hoe gebruik je Flirt?"}</p>
               <ul className="list-disc list-inside space-y-1 text-slate-300">
-                <li>Plak het bericht waarop je wil reageren.</li>
-                <li>Klik op "Geef rizz" om meerdere opties te krijgen.</li>
-                <li>Kopieer de vibe die past; sla op in je dashboard indien nodig.</li>
+                <li>{isEn ? "Paste the message you want to reply to." : "Plak het bericht waarop je wil reageren."}</li>
+                <li>{isEn ? "Click Give rizz to get multiple options." : "Klik op \"Geef rizz\" om meerdere opties te krijgen."}</li>
+                <li>{isEn ? "Copy the vibe that fits; save to dashboard if needed." : "Kopieer de vibe die past; sla op in je dashboard indien nodig."}</li>
               </ul>
             </div>
           )}
@@ -101,12 +105,12 @@ export default function FlirtClient() {
           {/* INPUT */}
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
-              <label className="text-white font-semibold mb-2 block">Hun bericht</label>
+              <label className="text-white font-semibold mb-2 block">{isEn ? "Their message" : "Hun bericht"}</label>
               <textarea
                 className="w-full h-40 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/40"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Wat stuurde diegene?"
+                placeholder={isEn ? "What did they send?" : "Wat stuurde diegene?"}
               />
             </div>
 
@@ -121,7 +125,7 @@ export default function FlirtClient() {
               disabled={loading}
               className="w-full rounded-xl bg-gradient-to-r from-pink-500 to-fuchsia-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-pink-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
-              {loading ? "Denkt…" : <>Geef rizz <ArrowRight /></>}
+              {loading ? (isEn ? "Thinking…" : "Denkt…") : <>{isEn ? "Give rizz" : "Geef rizz"} <ArrowRight /></>}
             </button>
           </div>
 
@@ -129,7 +133,7 @@ export default function FlirtClient() {
           <div className="space-y-6">
             {answers.length === 0 && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
-                Plak een bericht om meerdere reacties te krijgen
+                {isEn ? "Paste a message to get multiple replies" : "Plak een bericht om meerdere reacties te krijgen"}
               </div>
             )}
 
@@ -153,7 +157,7 @@ export default function FlirtClient() {
                   className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                 >
                   {copied === i ? <Check /> : <Copy />}
-                  {copied === i ? "Gekopieerd" : "Kopieer dit antwoord"}
+                  {copied === i ? (isEn ? "Copied" : "Gekopieerd") : isEn ? "Copy this reply" : "Kopieer dit antwoord"}
                 </button>
               </div>
             ))}

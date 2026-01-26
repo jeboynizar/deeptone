@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
@@ -14,12 +15,13 @@ export default function ToxicityClient() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [showHelp, setShowHelp] = useState(false);
+  const { lang, isEn } = useLanguage();
 
 
 
   async function runToxicity() {
     if (!text.trim()) {
-      setError("Plak een bericht om te analyseren");
+      setError(isEn ? "Paste a message to analyze" : "Plak een bericht om te analyseren");
       return;
     }
 
@@ -31,7 +33,7 @@ export default function ToxicityClient() {
       const res = await fetch("/api/toxicity", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, language: lang }),
       });
 
       const data = await res.json();
@@ -72,7 +74,7 @@ export default function ToxicityClient() {
         {/* HEADER */}
         <div className="space-y-2">
           <Link href="/dashboard" className="text-red-300 text-sm font-semibold hover:text-white">
-            ← Terug
+            ← {isEn ? "Back" : "Terug"}
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-4xl font-extrabold">Toxicity</h1>
@@ -85,15 +87,17 @@ export default function ToxicityClient() {
               <HelpCircle size={18} />
             </button>
           </div>
-          <p className="text-slate-300 text-lg">Zie wat er misgaat — en hoe je sterk blijft</p>
+          <p className="text-slate-300 text-lg">
+            {isEn ? "Spot what’s wrong — and stay strong" : "Zie wat er misgaat — en hoe je sterk blijft"}
+          </p>
 
           {showHelp && (
             <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
-              <p className="font-semibold text-white">Hoe gebruik je Toxicity?</p>
+              <p className="font-semibold text-white">{isEn ? "How to use Toxicity" : "Hoe gebruik je Toxicity?"}</p>
               <ul className="list-disc list-inside space-y-1 text-slate-300">
-                <li>Plak het bericht/gesprek dat onveilig voelt.</li>
-                <li>Je krijgt rode vlaggen, verborgen dynamiek en risico.</li>
-                <li>Gebruik de beste reactie of sla hem op.</li>
+                <li>{isEn ? "Paste the message/convo that feels off." : "Plak het bericht/gesprek dat onveilig voelt."}</li>
+                <li>{isEn ? "You get red flags, hidden dynamic, and risk." : "Je krijgt rode vlaggen, verborgen dynamiek en risico."}</li>
+                <li>{isEn ? "Use the best reply or save it." : "Gebruik de beste reactie of sla hem op."}</li>
               </ul>
             </div>
           )}
@@ -103,12 +107,12 @@ export default function ToxicityClient() {
           {/* INPUT */}
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
-              <label className="text-white font-semibold mb-2 block">Hun bericht</label>
+              <label className="text-white font-semibold mb-2 block">{isEn ? "Their message" : "Hun bericht"}</label>
               <textarea
                 className="w-full h-40 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-red-500/40"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Plak het bericht of gesprek"
+                placeholder={isEn ? "Paste the message or conversation" : "Plak het bericht of gesprek"}
               />
             </div>
 
@@ -123,7 +127,7 @@ export default function ToxicityClient() {
               disabled={loading}
               className="w-full rounded-xl bg-gradient-to-r from-red-500 to-rose-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-red-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
-              {loading ? "Analyseert…" : <>Analyseer <ArrowRight /></>}
+              {loading ? (isEn ? "Analyzing…" : "Analyseert…") : <>{isEn ? "Analyze" : "Analyseer"} <ArrowRight /></>}
             </button>
           </div>
 
@@ -131,20 +135,20 @@ export default function ToxicityClient() {
           <div className="space-y-6">
             {!result && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
-                Plak een bericht om inzicht te krijgen
+                {isEn ? "Paste a message to get insight" : "Plak een bericht om inzicht te krijgen"}
               </div>
             )}
 
             {result && (
               <>
-                <Block title="🚩 Wat hier misgaat">{result.toxic_signals}</Block>
+                <Block title={isEn ? "🚩 What’s wrong here" : "🚩 Wat hier misgaat"}>{result.toxic_signals}</Block>
 
-                <Block title="🕳 Verborgen dynamiek">{result.hidden_dynamic}</Block>
+                <Block title={isEn ? "🕳 Hidden dynamic" : "🕳 Verborgen dynamiek"}>{result.hidden_dynamic}</Block>
 
-                <Block title="⚠️ Risico als je dit negeert">{result.risk_if_you_ignore}</Block>
+                <Block title={isEn ? "⚠️ Risk if you ignore" : "⚠️ Risico als je dit negeert"}>{result.risk_if_you_ignore}</Block>
 
                 <div className="rounded-2xl border border-red-500/50 bg-red-500/15 p-8">
-                  <h3 className="text-red-200 font-bold text-sm uppercase mb-3">Beste reactie</h3>
+                  <h3 className="text-red-200 font-bold text-sm uppercase mb-3">{isEn ? "Best reply" : "Beste reactie"}</h3>
                   <p className="whitespace-pre-line text-lg text-white leading-relaxed mb-6">
                     {result.best_reply}
                   </p>
@@ -154,11 +158,11 @@ export default function ToxicityClient() {
                     className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                   >
                     {copied ? <Check /> : <Copy />}
-                    {copied ? "Gekopieerd & opgeslagen" : "Gebruik deze reactie"}
+                    {copied ? (isEn ? "Copied & saved" : "Gekopieerd & opgeslagen") : isEn ? "Use this reply" : "Gebruik deze reactie"}
                   </button>
                 </div>
 
-                <Block title="Waarom dit werkt">{result.why_this_works}</Block>
+                <Block title={isEn ? "Why this works" : "Waarom dit werkt"}>{result.why_this_works}</Block>
               </>
             )}
           </div>

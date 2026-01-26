@@ -5,10 +5,12 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
+import { useLanguage } from "./LanguageProvider";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { lang, toggleLanguage } = useLanguage();
 
   const tools = [
     { href: "/dashboard", label: "Home", icon: "🏠" },
@@ -53,6 +55,32 @@ export default function Sidebar() {
               <p className="text-slate-400 text-xs mt-0.5">Lees wat niet wordt gezegd</p>
             </div>
             <UserButton afterSignOutUrl="/sign-in" appearance={{ elements: { userButtonAvatarBox: "w-9 h-9", userButtonOuterIdentifier: "hidden" } }} />
+          </div>
+
+          <div className="mt-4 flex items-center justify-between text-xs text-slate-300">
+            <span>Taal</span>
+            <div className="inline-flex rounded-full border border-slate-700 bg-slate-900/70 overflow-hidden">
+              <button
+                onClick={toggleLanguage}
+                className={`px-3 py-1 text-[11px] font-semibold transition ${
+                  lang === "nl"
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-200 hover:text-white"
+                }`}
+              >
+                NL
+              </button>
+              <button
+                onClick={toggleLanguage}
+                className={`px-3 py-1 text-[11px] font-semibold transition ${
+                  lang === "en"
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-200 hover:text-white"
+                }`}
+              >
+                EN
+              </button>
+            </div>
           </div>
         </div>
 

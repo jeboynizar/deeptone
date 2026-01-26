@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
@@ -23,6 +24,7 @@ export default function RewriteClient() {
   const [error, setError] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [showHelpInline, setShowHelpInline] = useState(false);
+  const { lang, isEn } = useLanguage();
 
   // Prefill from previous tool (Analyzer etc.)
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function RewriteClient() {
 
   async function runRewrite() {
     if (!text.trim() || !intent.trim()) {
-      setError("Vul zowel het bericht als je intentie in");
+      setError(isEn ? "Fill in both the message and your intent" : "Vul zowel het bericht als je intentie in");
       return;
     }
 
@@ -48,7 +50,7 @@ export default function RewriteClient() {
       const res = await fetch("/api/rewrite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, intent }),
+        body: JSON.stringify({ text, intent, language: lang }),
       });
 
       const data = await res.json();
@@ -92,7 +94,7 @@ export default function RewriteClient() {
         {/* HEADER */}
         <div className="space-y-2">
           <Link href="/dashboard" className="text-purple-300 text-sm font-semibold hover:text-white">
-            ← Terug
+            ← {isEn ? "Back" : "Terug"}
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-4xl font-extrabold">Rewrite</h1>
@@ -105,16 +107,20 @@ export default function RewriteClient() {
               <HelpCircle size={18} />
             </button>
           </div>
-          <p className="text-slate-300 text-lg">Kies hoe je reageert — zonder spanning of drama</p>
+          <p className="text-slate-300 text-lg">
+            {isEn ? "Pick your reply — without drama" : "Kies hoe je reageert — zonder spanning of drama"}
+          </p>
 
           {showHelpInline && (
             <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
-              <p className="font-semibold text-white">Hoe gebruik je Rewrite?</p>
+              <p className="font-semibold text-white">
+                {isEn ? "How to use Rewrite" : "Hoe gebruik je Rewrite?"}
+              </p>
               <ul className="list-disc list-inside space-y-1 text-slate-300">
-                <li>Plak bovenin het bericht dat je ontving (hun bericht).</li>
-                <li>Schrijf kort je intentie: wat wil jij bereiken met je antwoord?</li>
-                <li>Druk op "Maak antwoorden" en kies het voorstel dat past.</li>
-                <li>Je kunt het gekozen antwoord kopiëren én opslaan op je dashboard.</li>
+                <li>{isEn ? "Paste the message you received (their text)." : "Plak bovenin het bericht dat je ontving (hun bericht)."}</li>
+                <li>{isEn ? "Write your intent: what do you want to achieve?" : "Schrijf kort je intentie: wat wil jij bereiken met je antwoord?"}</li>
+                <li>{isEn ? "Click Make answers and pick the one that fits." : "Druk op \"Maak antwoorden\" en kies het voorstel dat past."}</li>
+                <li>{isEn ? "Copy or save the chosen answer to your dashboard." : "Je kunt het gekozen antwoord kopiëren én opslaan op je dashboard."}</li>
               </ul>
             </div>
           )}
@@ -124,20 +130,26 @@ export default function RewriteClient() {
           {/* INPUT */}
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
-              <label className="text-white font-semibold mb-2 block">Hun bericht</label>
+              <label className="text-white font-semibold mb-2 block">
+                {isEn ? "Their message" : "Hun bericht"}
+              </label>
               <textarea
                 className="w-full h-32 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/40"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
+                placeholder={isEn ? "Paste the incoming message" : undefined}
               />
             </div>
 
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
-              <label className="text-white font-semibold mb-2 block">Jouw intentie</label>
+              <label className="text-white font-semibold mb-2 block">
+                {isEn ? "Your intent" : "Jouw intentie"}
+              </label>
               <textarea
                 className="w-full h-24 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/40"
                 value={intent}
                 onChange={(e) => setIntent(e.target.value)}
+                placeholder={isEn ? "What do you want to achieve?" : undefined}
               />
             </div>
 
@@ -152,7 +164,7 @@ export default function RewriteClient() {
               disabled={loading}
               className="w-full rounded-xl bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-purple-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
-              {loading ? "Denkt…" : <>Maak antwoorden <ArrowRight /></>}
+              {loading ? (isEn ? "Thinking…" : "Denkt…") : <>{isEn ? "Generate replies" : "Maak antwoorden"} <ArrowRight /></>}
             </button>
           </div>
 
@@ -160,7 +172,7 @@ export default function RewriteClient() {
           <div className="space-y-6">
             {answers.length === 0 && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
-                Vul beide velden in om meerdere antwoorden te krijgen
+                {isEn ? "Fill both fields to get multiple answers" : "Vul beide velden in om meerdere antwoorden te krijgen"}
               </div>
             )}
 
@@ -186,7 +198,9 @@ export default function RewriteClient() {
                   className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                 >
                   {copied === i ? <Check /> : <Copy />}
-                  {copied === i ? "Gekopieerd & opgeslagen" : "Gebruik dit antwoord"}
+                  {copied === i
+                    ? isEn ? "Copied & saved" : "Gekopieerd & opgeslagen"
+                    : isEn ? "Use this reply" : "Gebruik dit antwoord"}
                 </button>
               </div>
             ))}

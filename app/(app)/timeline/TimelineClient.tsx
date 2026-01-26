@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, HelpCircle } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
 import { saveToDashboard } from "@/lib/dashboard";
 
@@ -16,6 +17,7 @@ export default function TimelineClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showHelp, setShowHelp] = useState(false);
+  const { lang, isEn } = useLanguage();
 
   const canRun =
     mode === "per_person"
@@ -24,7 +26,7 @@ export default function TimelineClient() {
 
   async function runTimeline() {
     if (!canRun) {
-      setError("Geef iets meer context voor een goede analyse");
+      setError(isEn ? "Add a bit more context for a solid analysis" : "Geef iets meer context voor een goede analyse");
       return;
     }
 
@@ -38,8 +40,8 @@ export default function TimelineClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           mode === "per_person"
-            ? { mode, other, you }
-            : { mode, summary }
+            ? { mode, other, you, language: lang }
+            : { mode, summary, language: lang }
         ),
       });
 
@@ -73,7 +75,7 @@ export default function TimelineClient() {
         {/* HEADER */}
         <div className="space-y-2">
           <Link href="/dashboard" className="text-indigo-300 text-sm font-semibold hover:text-white">
-            ← Terug
+            ← {isEn ? "Back" : "Terug"}
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-4xl font-extrabold">Timeline</h1>
@@ -86,15 +88,17 @@ export default function TimelineClient() {
               <HelpCircle size={18} />
             </button>
           </div>
-          <p className="text-slate-300 text-lg">Zie patronen, timing en waar dit naartoe beweegt</p>
+          <p className="text-slate-300 text-lg">
+            {isEn ? "See patterns, timing, and where this goes" : "Zie patronen, timing en waar dit naartoe beweegt"}
+          </p>
 
           {showHelp && (
             <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
-              <p className="font-semibold text-white">Hoe gebruik je Timeline?</p>
+              <p className="font-semibold text-white">{isEn ? "How to use Timeline" : "Hoe gebruik je Timeline?"}</p>
               <ul className="list-disc list-inside space-y-1 text-slate-300">
-                <li>Kies modus: per persoon (jij & ander) of samenvatting.</li>
-                <li>Geef voldoende context zodat patronen zichtbaar zijn.</li>
-                <li>Je krijgt patroon, richting, machtsverschuiving en beste zet.</li>
+                <li>{isEn ? "Choose mode: per person (you & other) or summary." : "Kies modus: per persoon (jij & ander) of samenvatting."}</li>
+                <li>{isEn ? "Provide enough context for patterns to appear." : "Geef voldoende context zodat patronen zichtbaar zijn."}</li>
+                <li>{isEn ? "You get pattern, direction, power shift, and best move." : "Je krijgt patroon, richting, machtsverschuiving en beste zet."}</li>
               </ul>
             </div>
           )}
@@ -112,7 +116,7 @@ export default function TimelineClient() {
                     : "bg-slate-900/70 border border-slate-800 text-slate-300"
                 }`}
               >
-                Per persoon
+                {isEn ? "Per person" : "Per persoon"}
               </button>
               <button
                 onClick={() => setMode("summary")}
@@ -122,7 +126,7 @@ export default function TimelineClient() {
                     : "bg-slate-900/70 border border-slate-800 text-slate-300"
                 }`}
               >
-                Samenvatting
+                {isEn ? "Summary" : "Samenvatting"}
               </button>
             </div>
 
@@ -131,13 +135,13 @@ export default function TimelineClient() {
                 <>
                   <textarea
                     className="w-full h-28 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                    placeholder="Berichten van de ander"
+                    placeholder={isEn ? "Messages from the other person" : "Berichten van de ander"}
                     value={other}
                     onChange={(e) => setOther(e.target.value)}
                   />
                   <textarea
                     className="w-full h-28 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                    placeholder="Jouw berichten"
+                    placeholder={isEn ? "Your messages" : "Jouw berichten"}
                     value={you}
                     onChange={(e) => setYou(e.target.value)}
                   />
@@ -145,7 +149,7 @@ export default function TimelineClient() {
               ) : (
                 <textarea
                   className="w-full h-40 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  placeholder="Korte samenvatting van wat er speelt"
+                  placeholder={isEn ? "Short summary of what’s happening" : "Korte samenvatting van wat er speelt"}
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
                 />
@@ -163,7 +167,7 @@ export default function TimelineClient() {
               disabled={loading}
               className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-indigo-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
-              {loading ? "Analyseert…" : <>Analyseer <ArrowRight /></>}
+              {loading ? (isEn ? "Analyzing…" : "Analyseert…") : <>{isEn ? "Analyze" : "Analyseer"} <ArrowRight /></>}
             </button>
           </div>
 
@@ -171,25 +175,25 @@ export default function TimelineClient() {
           <div className="space-y-6">
             {!result && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
-                Vul de input in om te zien waar dit naartoe beweegt
+                {isEn ? "Fill the input to see where this is heading" : "Vul de input in om te zien waar dit naartoe beweegt"}
               </div>
             )}
 
             {result && (
               <>
-                <Block title="🔁 Het patroon">{result.pattern}</Block>
+                <Block title={isEn ? "🔁 The pattern" : "🔁 Het patroon"}>{result.pattern}</Block>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Block title="➡️ Richting">{result.direction}</Block>
-                  <Block title="📊 Machtsverschuiving">{result.power_shift}</Block>
+                  <Block title={isEn ? "➡️ Direction" : "➡️ Richting"}>{result.direction}</Block>
+                  <Block title={isEn ? "📊 Power shift" : "📊 Machtsverschuiving"}>{result.power_shift}</Block>
                 </div>
 
-                <Block title="⏱ Beslissend moment">{result.key_moment}</Block>
+                <Block title={isEn ? "⏱ Key moment" : "⏱ Beslissend moment"}>{result.key_moment}</Block>
 
-                <Block title="🔮 Waar dit naartoe gaat">{result.what_this_leads_to}</Block>
+                <Block title={isEn ? "🔮 Where this leads" : "🔮 Waar dit naartoe gaat"}>{result.what_this_leads_to}</Block>
 
                 <div className="rounded-2xl border border-indigo-500/50 bg-indigo-500/15 p-8">
-                  <h3 className="text-indigo-200 font-bold text-sm uppercase mb-3">Beste zet nu</h3>
+                  <h3 className="text-indigo-200 font-bold text-sm uppercase mb-3">{isEn ? "Best move now" : "Beste zet nu"}</h3>
                   <p className="whitespace-pre-line text-lg text-white leading-relaxed">{result.best_move_now}</p>
                 </div>
               </>

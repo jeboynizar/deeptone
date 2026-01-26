@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
+import { useLanguage } from "@/components/LanguageProvider";
 import PageShell from "@/components/pageshell";
 import InfoHelp from "@/components/InfoHelp";
 import ToolCard from "@/components/ToolCard";
@@ -39,6 +40,7 @@ export default function AnalyzeClient() {
   const router = useRouter();
   const { isSignedIn, isLoaded } = useAuth();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const { lang, isEn } = useLanguage();
 
   const [text, setText] = useState("");
   const [result, setResult] = useState<any>(null);
@@ -53,10 +55,10 @@ export default function AnalyzeClient() {
   // Prefill when coming from other tools
   useEffect(() => {
     const cached = sessionStorage.getItem("deeptone_input");
-    if (cached && !text) {
+    if (cached) {
       setText(cached);
     }
-  }, [text]);
+  }, []);
 
   // Redirect naar login als niet ingelogd
   if (isLoaded && !isSignedIn) {
@@ -91,7 +93,7 @@ export default function AnalyzeClient() {
     setResult(null);
 
     if (!text.trim()) {
-      setError("Plak een gesprek om te analyseren.");
+      setError(isEn ? "Paste a conversation to analyze." : "Plak een gesprek om te analyseren.");
       setShake(true);
       textareaRef.current?.focus();
       setTimeout(() => setShake(false), 300);
@@ -99,7 +101,7 @@ export default function AnalyzeClient() {
     }
 
     if (!canRun) {
-      setError("Plak iets meer tekst (minimaal 5 tekens).");
+      setError(isEn ? "Add a bit more text (min 5 chars)." : "Plak iets meer tekst (minimaal 5 tekens).");
       setShake(true);
       textareaRef.current?.focus();
       setTimeout(() => setShake(false), 300);
@@ -112,7 +114,7 @@ export default function AnalyzeClient() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, language: lang }),
       });
 
       const data = await res.json();
@@ -139,7 +141,10 @@ export default function AnalyzeClient() {
   }
 
   return (
-    <PageShell title="Analyzer" subtitle="Ontleed wat er écht wordt bedoeld">
+    <PageShell
+      title="Analyzer"
+      subtitle={isEn ? "Unpack what’s really being said" : "Ontleed wat er écht wordt bedoeld"}
+    >
       <ToolGrid
         left={
           <div className="space-y-5">
@@ -148,7 +153,7 @@ export default function AnalyzeClient() {
                 <div className="mb-4">
                   <div className="flex items-center gap-3">
                     <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
-                      Plak je gesprek
+                      {isEn ? "Paste the conversation" : "Plak je gesprek"}
                     </h2>
                     <button
                       type="button"
@@ -160,17 +165,33 @@ export default function AnalyzeClient() {
                     </button>
                   </div>
                   <p className="text-slate-400 text-sm md:text-base mt-1">
-                    Krijg 1 duidelijke volgende stap + waarom.
+                    {isEn
+                      ? "Get one clear next step and why."
+                      : "Krijg 1 duidelijke volgende stap + waarom."}
                   </p>
                 </div>
 
                 {showHelp && (
                   <div className="mb-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
-                    <p className="font-semibold text-white">Hoe gebruik je Analyzer?</p>
+                    <p className="font-semibold text-white">
+                      {isEn ? "How to use Analyzer" : "Hoe gebruik je Analyzer?"}
+                    </p>
                     <ul className="list-disc list-inside space-y-1 text-slate-300">
-                      <li>Plak het volledige gesprek (jij + ander).</li>
-                      <li>Je krijgt 1 kern, signaal en beste volgende tool.</li>
-                      <li>Gebruik de knoppen om direct door te klikken met dezelfde input.</li>
+                      <li>
+                        {isEn
+                          ? "Paste the full conversation (both sides)."
+                          : "Plak het volledige gesprek (jij + ander)."}
+                      </li>
+                      <li>
+                        {isEn
+                          ? "You get one core, signal, and best next tool."
+                          : "Je krijgt 1 kern, signaal en beste volgende tool."}
+                      </li>
+                      <li>
+                        {isEn
+                          ? "Use the buttons to jump to the next tool with the same input."
+                          : "Gebruik de knoppen om direct door te klikken met dezelfde input."}
+                      </li>
                     </ul>
                   </div>
                 )}
@@ -184,7 +205,7 @@ export default function AnalyzeClient() {
                     "focus:outline-none focus:ring-2 focus:ring-blue-500/40",
                     shake ? "animate-[shake_0.3s_ease-in-out_1]" : "",
                   ].join(" ")}
-                  placeholder="📩 Plak hier het gesprek..."
+                  placeholder={isEn ? "📩 Paste the conversation here..." : "📩 Plak hier het gesprek..."}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                 />
@@ -195,7 +216,7 @@ export default function AnalyzeClient() {
                     disabled={loading}
                     className="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50 transition"
                   >
-                    {loading ? "Analyseren…" : "Analyseer"}
+                    {loading ? (isEn ? "Analyzing…" : "Analyseren…") : isEn ? "Analyze" : "Analyseer"}
                   </button>
 
                   <button
@@ -205,7 +226,7 @@ export default function AnalyzeClient() {
                     }}
                     className="sm:w-[220px] py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                   >
-                    Direct naar Rewrite
+                    {isEn ? "Go to Rewrite" : "Direct naar Rewrite"}
                   </button>
                 </div>
 
@@ -217,7 +238,7 @@ export default function AnalyzeClient() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
                   <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                    🧠 Kern
+                    {isEn ? "🧠 Core" : "🧠 Kern"}
                   </h3>
                   <p className="text-base text-white leading-relaxed">
                     {result.core_issue}
@@ -226,7 +247,7 @@ export default function AnalyzeClient() {
 
                 <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5">
                   <h3 className="text-sm font-semibold text-slate-400 mb-2">
-                    📡 Signaal
+                    {isEn ? "📡 Signal" : "📡 Signaal"}
                   </h3>
                   <p className="text-base text-white leading-relaxed">
                     {result.signal}
@@ -235,13 +256,13 @@ export default function AnalyzeClient() {
 
                 <div className="md:col-span-2 rounded-2xl border-2 border-blue-500/40 bg-blue-600/10 p-5">
                   <h3 className="text-sm font-semibold text-blue-300 mb-3">
-                    ➡️ Volgende stap
+                    {isEn ? "➡️ Next step" : "➡️ Volgende stap"}
                   </h3>
 
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                       <p className="text-slate-200 text-sm mb-1">
-                        Beste tool:
+                        {isEn ? "Best tool:" : "Beste tool:"}
                       </p>
                       <p className="text-lg font-bold text-white mb-2">
                         {prettyTool(nextTool)}
@@ -263,7 +284,7 @@ export default function AnalyzeClient() {
                         onClick={goToNextTool}
                         className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 font-semibold transition whitespace-nowrap"
                       >
-                        Ga naar {prettyTool(nextTool)}
+                        {isEn ? "Go to" : "Ga naar"} {prettyTool(nextTool)}
                       </button>
 
                       <button
@@ -273,7 +294,7 @@ export default function AnalyzeClient() {
                         }}
                         className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition whitespace-nowrap"
                       >
-                        Rewrite
+                        {isEn ? "Rewrite" : "Rewrite"}
                       </button>
 
                       {/* ✅ nieuw: tone knop */}
@@ -281,14 +302,16 @@ export default function AnalyzeClient() {
                         onClick={goToTone}
                         className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition whitespace-nowrap"
                       >
-                        🎭 Tone
+                        🎭 {isEn ? "Tone" : "Tone"}
                       </button>
                     </div>
                   </div>
 
                   {/* ✅ nieuw: mini uitleg tone */}
                   <p className="text-slate-500 text-xs mt-3">
-                    Tip: gebruik Tone als je boodschap klopt, maar je anders wil overkomen.
+                    {isEn
+                      ? "Tip: use Tone if the message is fine but you want a different vibe."
+                      : "Tip: gebruik Tone als je boodschap klopt, maar je anders wil overkomen."}
                   </p>
                 </div>
               </div>
@@ -316,18 +339,23 @@ export default function AnalyzeClient() {
         right={
           <div className="space-y-4">
             <InfoHelp>
-              <p className="font-semibold mb-2">Wat doet Analyzer?</p>
+              <p className="font-semibold mb-2">
+                {isEn ? "What does Analyzer do?" : "Wat doet Analyzer?"}
+              </p>
               <p>
-                Je krijgt 1 harde conclusie: wat er écht speelt, en welke tool je
-                nu moet gebruiken.
+                {isEn
+                  ? "You get one hard conclusion: what’s really going on and which tool to use."
+                  : "Je krijgt 1 harde conclusie: wat er écht speelt, en welke tool je nu moet gebruiken."}
               </p>
 
               <div className="mt-4 text-slate-400 text-sm">
-                Tip: plak altijd het volledige gesprek (ook jouw berichten).
+                {isEn
+                  ? "Tip: always paste the full conversation (also your messages)."
+                  : "Tip: plak altijd het volledige gesprek (ook jouw berichten)."}
               </div>
             </InfoHelp>
 
-            <ToolCard title="⚡ Snelle acties">
+            <ToolCard title={isEn ? "⚡ Quick actions" : "⚡ Snelle acties"}>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => {
@@ -374,26 +402,36 @@ export default function AnalyzeClient() {
                   }}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition col-span-2"
                 >
-                  🎭 Tone aanpassen
+                  {isEn ? "🎭 Adjust tone" : "🎭 Tone aanpassen"}
                 </button>
               </div>
             </ToolCard>
 
             <InfoHelpFloating>
               <InfoHelp>
-                <p className="font-semibold mb-1">Wat doet deze tool?</p>
+                <p className="font-semibold mb-1">
+                  {isEn ? "What does this tool do?" : "Wat doet deze tool?"}
+                </p>
                 <p className="text-sm text-slate-300 mb-3">
-                  Analyzer leest tussen de regels door en kiest de juiste volgende stap.
+                  {isEn
+                    ? "Analyzer reads between the lines and picks the right next step."
+                    : "Analyzer leest tussen de regels door en kiest de juiste volgende stap."}
                 </p>
 
-                <p className="font-semibold mb-1">Wat plak je hier?</p>
+                <p className="font-semibold mb-1">
+                  {isEn ? "What do you paste here?" : "Wat plak je hier?"}
+                </p>
                 <p className="text-sm text-slate-300 mb-3">
-                  Het gesprek of bericht waar je over twijfelt.
+                  {isEn
+                    ? "The conversation or message you’re unsure about."
+                    : "Het gesprek of bericht waar je over twijfelt."}
                 </p>
 
-                <p className="font-semibold mb-1">Voorbeeld</p>
+                <p className="font-semibold mb-1">{isEn ? "Example" : "Voorbeeld"}</p>
                 <p className="text-sm italic text-slate-400">
-                  "Hij zegt dat alles goed is, maar reageert steeds later."
+                  {isEn
+                    ? '"He says everything is fine but keeps replying later."'
+                    : '"Hij zegt dat alles goed is, maar reageert steeds later."'}
                 </p>
               </InfoHelp>
             </InfoHelpFloating>

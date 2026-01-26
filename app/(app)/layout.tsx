@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 
 import GlowWrapper from "@/components/GlowWrapper";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import {
   ClerkProvider,
   SignedIn,
@@ -48,19 +49,19 @@ export default function AppLayout({
       </SignedOut>
 
       <SignedIn>
-        <div className="min-h-screen flex bg-slate-950 text-slate-100">
-          <Sidebar />
+        <LanguageProvider>
+          <div className="min-h-screen flex bg-slate-950 text-slate-100">
+            <Sidebar />
 
-          <GlowWrapper>
-            <div className="flex-1 relative">
-              <div className="px-10 py-8 max-w-6xl mx-auto">
-                {children}
+            <GlowWrapper>
+              <div className="flex-1 relative">
+                <div className="px-10 py-8 max-w-6xl mx-auto">
+                  {children}
+                </div>
               </div>
-            </div>
-          </GlowWrapper>
-
-          
-        </div>
+            </GlowWrapper>
+          </div>
+        </LanguageProvider>
       </SignedIn>
     </ClerkProvider>
   );
