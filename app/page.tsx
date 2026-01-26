@@ -14,7 +14,6 @@ const personas = [
     href: "/tone",
     accent: "text-violet-400",
     visual: "🪞",
-    image: "/images/tone-mirror.png",
   },
   {
     key: "toxicity",
@@ -84,7 +83,7 @@ export default function HomeClient() {
     <main className="relative min-h-screen bg-black text-white">
       {/* GLOBAL BACKGROUND */}
       <div className="fixed inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-900/30 via-black to-black" />
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-900/40 via-black to-black" />
       </div>
 
       {/* HEADER */}
@@ -104,9 +103,9 @@ export default function HomeClient() {
       </header>
 
       {/* HERO */}
-      <section className="pt-32 pb-24 text-center px-6">
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-16">
         <motion.h1
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           className="text-5xl md:text-6xl font-extrabold"
@@ -116,63 +115,59 @@ export default function HomeClient() {
           <span className="text-red-500">echt?</span>
         </motion.h1>
 
-        <p className="mt-6 text-xl text-slate-400">
+        <p className="mt-6 text-xl text-slate-400 max-w-xl">
           DeepTone laat zien wat taal, toon en intentie
-          <br className="hidden md:block" />
           daadwerkelijk doen.
         </p>
+
+        {/* SCROLL ARROW */}
+        <button
+          onClick={() =>
+            document
+              .getElementById("tools")
+              ?.scrollIntoView({ behavior: "smooth" })
+          }
+          className="absolute bottom-10 text-3xl text-slate-400 hover:text-white transition"
+        >
+          ↓
+        </button>
       </section>
 
       {/* PERSONA GRID */}
-      <section className="px-6 pb-40">
+      <section id="tools" className="px-6 pb-40">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {personas.map((p, i) => (
             <motion.div
               key={p.key}
               onClick={() => go(p.href)}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              whileHover={{ y: -6 }}
-              className="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-8 cursor-pointer"
+              whileHover={{
+                scale: 1.08,
+                y: -12,
+              }}
+              className="
+                rounded-2xl border border-slate-800
+                bg-gradient-to-br from-slate-900 to-black
+                p-8 cursor-pointer
+                transition-shadow duration-300
+                hover:shadow-2xl
+              "
             >
-              {/* BACKGROUND */}
-              <div className="absolute inset-0">
-                <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-950 to-black" />
+              <div className="text-5xl mb-4">{p.visual}</div>
 
-                {p.image && (
-                  <img
-                    src={p.image}
-                    alt=""
-                    className="
-                      absolute inset-0 w-full h-full object-cover
-                      opacity-0 group-hover:opacity-100
-                      scale-105 group-hover:scale-100
-                      transition-all duration-700 ease-out
-                    "
-                  />
-                )}
+              <p className="text-sm uppercase tracking-wide text-slate-500">
+                {p.title}
+              </p>
 
-                <div className="absolute inset-0 bg-black/35" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
-              </div>
+              <p className={`text-lg font-semibold ${p.accent}`}>
+                {p.role}
+              </p>
 
-              {/* CONTENT */}
-              <div className="relative z-10 space-y-2">
-                <div className="text-5xl mb-4">{p.visual}</div>
-
-                <p className="text-sm uppercase tracking-wide text-slate-400">
-                  {p.title}
-                </p>
-
-                <p className={`text-lg font-semibold ${p.accent}`}>
-                  {p.role}
-                </p>
-
-                <p className="text-slate-300 text-sm leading-relaxed">
-                  {p.description}
-                </p>
-              </div>
+              <p className="text-slate-400 text-sm mt-2 leading-relaxed">
+                {p.description}
+              </p>
             </motion.div>
           ))}
         </div>
@@ -188,7 +183,7 @@ export default function HomeClient() {
 
         <button
           onClick={() => go("/analyze")}
-          className="px-8 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200"
+          className="px-8 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
         >
           Start analyse
         </button>
