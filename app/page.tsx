@@ -7,18 +7,18 @@ import { useEffect, useState } from "react";
 const personas = [
   {
     key: "tone",
-    title: "Tone",
+    title: "TONE",
     role: "De Spiegel",
     description:
       "Wil je overkomen als een echte zakenman — of als iemand die iets probeert te zijn?",
     href: "/tone",
     accent: "text-violet-400",
     visual: "🪞",
-    image: "C:\\ChatGPT Image 26 jan 2026, 01_30_26.png",
+    image: "/images/tone-mirror.png",
   },
   {
     key: "toxicity",
-    title: "Toxicity",
+    title: "TOXICITY",
     role: "De Beschermer",
     description: "Herkent schadelijke patronen voordat ze schade doen.",
     href: "/toxicity",
@@ -27,7 +27,7 @@ const personas = [
   },
   {
     key: "strategie",
-    title: "Strategie",
+    title: "STRATEGIE",
     role: "De Denker",
     description: "Ziet machtsverschuivingen en verborgen zetten.",
     href: "/strategie",
@@ -36,7 +36,7 @@ const personas = [
   },
   {
     key: "rewrite",
-    title: "Rewrite",
+    title: "REWRITE",
     role: "De Verfijner",
     description: "Maakt taal helder zonder je intentie te verliezen.",
     href: "/rewrite",
@@ -45,7 +45,7 @@ const personas = [
   },
   {
     key: "flirt",
-    title: "Flirt",
+    title: "FLIRT",
     role: "De Speelse Spiegel",
     description: "Laat zien hoe je écht overkomt.",
     href: "/flirt",
@@ -54,7 +54,7 @@ const personas = [
   },
   {
     key: "timeline",
-    title: "Timeline",
+    title: "TIMELINE",
     role: "De Chronist",
     description: "Brengt verloop en herhaling in beeld.",
     href: "/timeline",
@@ -81,7 +81,12 @@ export default function HomeClient() {
   }
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="relative min-h-screen bg-black text-white">
+      {/* GLOBAL BACKGROUND */}
+      <div className="fixed inset-0 -z-10">
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-900/30 via-black to-black" />
+      </div>
+
       {/* HEADER */}
       <header className="fixed top-0 left-0 w-full z-50 bg-black/80 backdrop-blur border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -99,26 +104,23 @@ export default function HomeClient() {
       </header>
 
       {/* HERO */}
-      <section className="relative min-h-screen flex items-center justify-center px-6 pt-32">
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-black to-black" />
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
+      <section className="pt-32 pb-24 text-center px-6">
+        <motion.h1
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 max-w-2xl text-center space-y-8"
+          transition={{ duration: 0.6 }}
+          className="text-5xl md:text-6xl font-extrabold"
         >
-          <h1 className="text-5xl md:text-6xl font-extrabold">
-            Wat gebeurt hier
-            <br />
-            <span className="text-red-500">echt?</span>
-          </h1>
+          Wat gebeurt hier
+          <br />
+          <span className="text-red-500">echt?</span>
+        </motion.h1>
 
-          <p className="text-xl text-slate-400">
-            DeepTone laat zien wat taal, toon en intentie
-            <br className="hidden md:block" />
-            daadwerkelijk doen.
-          </p>
-        </motion.div>
+        <p className="mt-6 text-xl text-slate-400">
+          DeepTone laat zien wat taal, toon en intentie
+          <br className="hidden md:block" />
+          daadwerkelijk doen.
+        </p>
       </section>
 
       {/* PERSONA GRID */}
@@ -142,12 +144,17 @@ export default function HomeClient() {
                   <img
                     src={p.image}
                     alt=""
-                    className="absolute inset-0 w-full h-full object-cover opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 ease-out"
+                    className="
+                      absolute inset-0 w-full h-full object-cover
+                      opacity-0 group-hover:opacity-100
+                      scale-105 group-hover:scale-100
+                      transition-all duration-700 ease-out
+                    "
                   />
                 )}
 
-                <div className="absolute inset-0 bg-black/55" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" />
+                <div className="absolute inset-0 bg-black/35" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
               </div>
 
               {/* CONTENT */}
@@ -172,27 +179,19 @@ export default function HomeClient() {
       </section>
 
       {/* CTA */}
-      <section className="relative py-40 text-center">
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-black to-black" />
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10 space-y-8"
-        >
-          <h2 className="text-4xl md:text-5xl font-extrabold">
-            Dus.
-            <br />
-            Wat speelt hier echt?
-          </h2>
+      <section className="py-40 text-center">
+        <h2 className="text-4xl md:text-5xl font-extrabold mb-8">
+          Dus.
+          <br />
+          Wat speelt hier echt?
+        </h2>
 
-          <button
-            onClick={() => go("/analyze")}
-            className="px-8 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200"
-          >
-            Start analyse
-          </button>
-        </motion.div>
+        <button
+          onClick={() => go("/analyze")}
+          className="px-8 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200"
+        >
+          Start analyse
+        </button>
       </section>
 
       {/* FOOTER */}
