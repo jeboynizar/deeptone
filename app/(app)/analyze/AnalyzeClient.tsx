@@ -51,6 +51,7 @@ export default function AnalyzeClient() {
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
   const canRun = text.trim().length >= 5;
+  const autorunCapable = ["flirt", "toxicity"];
 
   // Prefill when coming from other tools
   useEffect(() => {
@@ -128,16 +129,25 @@ export default function AnalyzeClient() {
     }
   }
 
+  function goToTool(tool: string, allowAuto = true) {
+    if (!tool) return;
+    sessionStorage.setItem("deeptone_input", text);
+    if (allowAuto && autorunCapable.includes(tool.toLowerCase())) {
+      sessionStorage.setItem("deeptone_autorun", tool.toLowerCase());
+    } else {
+      sessionStorage.removeItem("deeptone_autorun");
+    }
+    router.push(`/${tool.toLowerCase()}`);
+  }
+
   function goToNextTool() {
     if (!nextTool) return;
-    sessionStorage.setItem("deeptone_input", text);
-    router.push(`/${nextTool.toLowerCase()}`);
+    goToTool(nextTool, true);
   }
 
   // ✅ nieuw: toon aanpassen
   function goToTone() {
-    sessionStorage.setItem("deeptone_input", text);
-    router.push("/tone");
+    goToTool("tone", false);
   }
 
   return (
@@ -288,10 +298,7 @@ export default function AnalyzeClient() {
                       </button>
 
                       <button
-                        onClick={() => {
-                          sessionStorage.setItem("deeptone_input", text);
-                          router.push("/rewrite");
-                        }}
+                        onClick={() => goToTool("rewrite", false)}
                         className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition whitespace-nowrap"
                       >
                         {isEn ? "Rewrite" : "Rewrite"}
@@ -358,37 +365,25 @@ export default function AnalyzeClient() {
             <ToolCard title={isEn ? "⚡ Quick actions" : "⚡ Snelle acties"}>
               <div className="grid grid-cols-2 gap-3">
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("deeptone_input", text);
-                    router.push("/flirt");
-                  }}
+                  onClick={() => goToTool("flirt", true)}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Flirt
                 </button>
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("deeptone_input", text);
-                    router.push("/toxicity");
-                  }}
+                  onClick={() => goToTool("toxicity", true)}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Toxicity
                 </button>
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("deeptone_input", text);
-                    router.push("/strategie");
-                  }}
+                  onClick={() => goToTool("strategie", false)}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Strategie
                 </button>
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("deeptone_input", text);
-                    router.push("/timeline");
-                  }}
+                  onClick={() => goToTool("timeline", false)}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition"
                 >
                   Timeline
@@ -396,10 +391,7 @@ export default function AnalyzeClient() {
 
                 {/* ✅ nieuw: Tone in snelle acties */}
                 <button
-                  onClick={() => {
-                    sessionStorage.setItem("deeptone_input", text);
-                    router.push("/tone");
-                  }}
+                  onClick={() => goToTool("tone", false)}
                   className="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 font-semibold transition col-span-2"
                 >
                   {isEn ? "🎭 Adjust tone" : "🎭 Tone aanpassen"}

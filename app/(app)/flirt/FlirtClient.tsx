@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Copy, Check, HelpCircle, MessageSquare } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
-import { saveToDashboard } from "@/lib/dashboard";
-import type { DashboardItem } from "@/lib/dashboard";
-import type { FlirtResult } from "@/lib/results";
 
 
 
@@ -16,19 +13,42 @@ type FlirtAnswer = {
   when_to_use: string;
 };
 
+type Turn = {
+  from: "them" | "you";
+  text: string;
+};
+
 export default function FlirtClient() {
-  const [text, setText] = useState("");
+  const [incoming, setIncoming] = useState("");
   const [answers, setAnswers] = useState<FlirtAnswer[]>([]);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [data, setData] = useState<FlirtResult | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [conversation, setConversation] = useState<Turn[]>([]);
   const { lang, isEn } = useLanguage();
+  const autoRunRef = useRef(false);
 
+  // Prefill from Analyzer or previous turn
+  useEffect(() => {
+    const cached = sessionStorage.getItem("deeptone_input");
+    if (cached) {
+      setIncoming(cached);
+      setConversation([{ from: "them", text: cached }]);
+    }
 
-  async function runFlirt() {
-    if (!text.trim()) {
+    const autorun = sessionStorage.getItem("deeptone_autorun");
+    if (autorun === "flirt" && cached && !autoRunRef.current) {
+      autoRunRef.current = true;
+      runFlirt(cached);
+      sessionStorage.removeItem("deeptone_autorun");
+    }
+  }, []);
+
+  async function runFlirt(message?: string) {
+    sessionStorage.removeItem("deeptone_autorun");
+    const source = (message ?? incoming).trim();
+    if (!source) {
       setError(isEn ? "Paste a message to respond to" : "Plak een bericht om te reageren");
       return;
     }
@@ -37,11 +57,18 @@ export default function FlirtClient() {
     setLoading(true);
     setAnswers([]);
 
+    const nextConversation: Turn[] = [...conversation];
+    const last = conversation[conversation.length - 1];
+
+    if (!last || last.from !== "them" || last.text !== source) {
+      nextConversation.push({ from: "them", text: source });
+    }
+
     try {
       const res = await fetch("/api/flirt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language: lang }),
+        body: JSON.stringify({ text: nextConversation.map((c) => `${c.from}: ${c.text}`).join("\n"), language: lang }),
       });
 
       const data = await res.json();
@@ -50,6 +77,9 @@ export default function FlirtClient() {
         return;
       }
 
+      setConversation(nextConversation);
+      sessionStorage.setItem("deeptone_input", source);
+      setIncoming("");
       setAnswers(data.result.answers || []);
     } catch {
       setError("Server error");
@@ -61,6 +91,8 @@ export default function FlirtClient() {
   function copy(text: string, index: number) {
     navigator.clipboard.writeText(text);
     setCopied(index);
+    setConversation((prev) => [...prev, { from: "you", text }]);
+    sessionStorage.setItem("deeptone_input", text);
     setTimeout(() => setCopied(null), 2000);
   }
 
@@ -86,7 +118,9 @@ export default function FlirtClient() {
             </button>
           </div>
           <p className="text-slate-300 text-lg">
-            {isEn ? "Build tension — without being needy" : "Kies hoe je spanning opbouwt — zonder needy te worden"}
+            {isEn
+              ? "Build tension over multiple turns — without being needy"
+              : "Bouw spanning op in meerdere rondes — zonder needy te worden"}
           </p>
 
           {showHelp && (
@@ -105,14 +139,44 @@ export default function FlirtClient() {
           {/* INPUT */}
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-6">
-              <label className="text-white font-semibold mb-2 block">{isEn ? "Their message" : "Hun bericht"}</label>
+              <label className="text-white font-semibold mb-2 block">{isEn ? "Their latest message" : "Laatste bericht van hen"}</label>
               <textarea
                 className="w-full h-40 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-pink-500/40"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={isEn ? "What did they send?" : "Wat stuurde diegene?"}
+                value={incoming}
+                onChange={(e) => setIncoming(e.target.value)}
+                placeholder={isEn ? "Paste the message you just got" : "Plak het bericht dat je net kreeg"}
               />
             </div>
+
+            {conversation.length > 0 && (
+              <div className="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-slate-300 text-sm font-semibold">
+                  <MessageSquare size={16} />
+                  {isEn ? "Conversation so far" : "Gesprek tot nu toe"}
+                </div>
+                <div className="space-y-2 max-h-48 overflow-auto pr-1">
+                  {conversation.map((c, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex ${c.from === "you" ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`rounded-xl px-3 py-2 text-sm leading-relaxed ${
+                          c.from === "you"
+                            ? "bg-pink-600/30 border border-pink-500/40"
+                            : "bg-slate-800/60 border border-slate-700"
+                        }`}
+                      >
+                        <p className="text-[11px] uppercase tracking-wide text-slate-300 mb-1">
+                          {c.from === "you" ? (isEn ? "You" : "Jij") : (isEn ? "Them" : "Hen")}
+                        </p>
+                        <p className="whitespace-pre-line text-white">{c.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {error && (
               <div className="rounded-xl border border-red-500/60 bg-red-500/15 p-4 text-red-100">
@@ -121,7 +185,7 @@ export default function FlirtClient() {
             )}
 
             <button
-              onClick={runFlirt}
+              onClick={() => runFlirt()}
               disabled={loading}
               className="w-full rounded-xl bg-gradient-to-r from-pink-500 to-fuchsia-500 py-4 font-bold flex justify-center gap-2 shadow-lg shadow-pink-500/25 hover:brightness-110 transition disabled:opacity-60"
             >
