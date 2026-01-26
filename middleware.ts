@@ -1,22 +1,38 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
+// Alleen deze routes zijn protected
+const isProtectedRoute = createRouteMatcher([
+  "/dashboard(.*)",
+  "/tone(.*)",
+  "/toxicity(.*)",
+  "/strategie(.*)",
+  "/rewrite(.*)",
+  "/flirt(.*)",
+  "/timeline(.*)",
+  "/analyze(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req)) {
-    const sessionAuth = await auth();
-    if (!sessionAuth.isAuthenticated) {
-      return Response.redirect("/sign-in");
+  if (isProtectedRoute(req)) {
+    const session = await auth();
+    if (!session.isAuthenticated) {
+      // Redirect to sign-in page if not authenticated
+      return NextResponse.redirect(new URL("/sign-in", req.url));
     }
   }
+
+  return NextResponse.next();
 });
 
 export const config = {
   matcher: [
-    "/((?!_next|manifest.json|favicon.ico|.*\\.png|.*\\.svg|.*\\.ico).*)",
+    /*
+     * Match alle routes behalve:
+     * - _next
+     * - static files
+     * - sign-in / sign-up
+     */
+    "/((?!_next|favicon.ico|sign-in|sign-up|api).*)",
   ],
 };
