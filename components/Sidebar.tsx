@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { SignOutButton } from "@clerk/nextjs";
+import { SignOutButton, UserButton } from "@clerk/nextjs";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -44,14 +44,15 @@ export default function Sidebar() {
       >
         {/* LOGO */}
         <div className="p-6 border-b border-slate-800/80">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 justify-between">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-indigo-500 to-sky-400 text-black font-bold shadow-lg shadow-blue-500/35">
               DT
             </span>
-            <div>
+            <div className="flex-1 min-w-0">
               <h1 className="text-xl font-extrabold text-white tracking-tight">DeepTone</h1>
               <p className="text-slate-400 text-xs mt-0.5">Lees wat niet wordt gezegd</p>
             </div>
+            <UserButton afterSignOutUrl="/sign-in" appearance={{ elements: { userButtonAvatarBox: "w-9 h-9", userButtonOuterIdentifier: "hidden" } }} />
           </div>
         </div>
 

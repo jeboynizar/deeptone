@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Copy, Trash } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
 import {
   getDashboard,
   clearDashboard,
@@ -19,6 +20,8 @@ export default function DashboardPage() {
   const [items, setItems] = useState<DashboardItem[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
+  const { user } = useUser();
+  const firstName = user?.firstName || user?.username || "vriend";
 
   useEffect(() => {
     setItems(getDashboard());
@@ -52,8 +55,9 @@ export default function DashboardPage() {
         {/* HEADER */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-4xl font-extrabold">Dashboard</h1>
-            <p className="text-slate-400 mt-1">Jouw beste antwoorden & inzichten</p>
+            <p className="text-sm uppercase tracking-[0.18em] text-slate-400">Hallo {firstName}</p>
+            <h1 className="text-4xl font-extrabold">Jouw dashboard</h1>
+            <p className="text-slate-400 mt-1">Beste antwoorden & inzichten op een rij</p>
           </div>
 
           {items.length > 0 && (
