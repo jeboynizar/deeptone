@@ -21,6 +21,7 @@ export default function ToxicityClient() {
   const [error, setError] = useState("");
   const [showHelp, setShowHelp] = useState(false);
   const [conversation, setConversation] = useState<Turn[]>([]);
+  const [selected, setSelected] = useState(false);
   const { lang, isEn } = useLanguage();
   const autoRunRef = useRef(false);
 
@@ -89,6 +90,7 @@ export default function ToxicityClient() {
 
     navigator.clipboard.writeText(result.best_reply);
     setCopied(true);
+    setSelected(true);
 
     setConversation((prev) => [...prev, { from: "you", text: result.best_reply }]);
     sessionStorage.setItem("deeptone_input", result.best_reply);
@@ -213,8 +215,15 @@ export default function ToxicityClient() {
 
                 <Block title={isEn ? "⚠️ Risk if you ignore" : "⚠️ Risico als je dit negeert"}>{result.risk_if_you_ignore}</Block>
 
-                <div className="rounded-2xl border border-red-500/50 bg-red-500/15 p-8">
-                  <h3 className="text-red-200 font-bold text-sm uppercase mb-3">{isEn ? "Best reply" : "Beste reactie"}</h3>
+                <div className={`rounded-2xl p-8 border bg-red-500/15 ${selected ? "border-red-300/80 shadow-lg shadow-red-500/20" : "border-red-500/50"}`}>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-red-200 font-bold text-sm uppercase">{isEn ? "Best reply" : "Beste reactie"}</h3>
+                    {selected && (
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-red-50 bg-red-500/30 border border-red-300/60 px-3 py-1 rounded-full">
+                        <Check size={14} /> {isEn ? "Chosen" : "Gekozen"}
+                      </span>
+                    )}
+                  </div>
                   <p className="whitespace-pre-line text-lg text-white leading-relaxed mb-6">
                     {result.best_reply}
                   </p>
@@ -224,7 +233,9 @@ export default function ToxicityClient() {
                     className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                   >
                     {copied ? <Check /> : <Copy />}
-                    {copied ? (isEn ? "Copied & saved" : "Gekopieerd & opgeslagen") : isEn ? "Use this reply" : "Gebruik deze reactie"}
+                    {copied
+                      ? isEn ? "Copied & selected" : "Gekopieerd & gekozen"
+                      : isEn ? "Use this reply" : "Gebruik deze reactie"}
                   </button>
                 </div>
 

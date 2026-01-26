@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Copy, Check, HelpCircle, MessageSquare } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
+import { saveToDashboard } from "@/lib/dashboard";
 
 
 
@@ -26,6 +27,7 @@ export default function FlirtClient() {
   const [error, setError] = useState("");
   const [showHelp, setShowHelp] = useState(false);
   const [conversation, setConversation] = useState<Turn[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const { lang, isEn } = useLanguage();
   const autoRunRef = useRef(false);
 
@@ -88,11 +90,22 @@ export default function FlirtClient() {
     }
   }
 
-  function copy(text: string, index: number) {
+  function useAnswer(text: string, index: number, answer: FlirtAnswer) {
     navigator.clipboard.writeText(text);
     setCopied(index);
+    setSelectedIndex(index);
     setConversation((prev) => [...prev, { from: "you", text }]);
     sessionStorage.setItem("deeptone_input", text);
+
+    saveToDashboard({
+      id: crypto.randomUUID(),
+      tool: "flirt",
+      label: answer.label,
+      text,
+      meta: answer.when_to_use,
+      createdAt: new Date().toISOString(),
+    });
+
     setTimeout(() => setCopied(null), 2000);
   }
 
@@ -204,8 +217,17 @@ export default function FlirtClient() {
             {answers.map((a, i) => (
               <div
                 key={i}
-                className="rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-8"
+                className={`rounded-2xl border bg-slate-900/60 backdrop-blur p-8 transition ${
+                  selectedIndex === i
+                    ? "border-pink-400/80 shadow-lg shadow-pink-500/20"
+                    : "border-slate-800/80"
+                }`}
               >
+                {selectedIndex === i && (
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-pink-100 bg-pink-500/30 border border-pink-400/60 px-3 py-1 rounded-full mb-4">
+                    <Check size={14} /> {isEn ? "Chosen" : "Gekozen"}
+                  </span>
+                )}
                 <h3 className="text-pink-200 font-bold text-sm uppercase tracking-wider mb-3">
                   {a.label}
                 </h3>
@@ -217,11 +239,13 @@ export default function FlirtClient() {
                 <p className="text-sm text-slate-400 mb-4">{a.when_to_use}</p>
 
                 <button
-                  onClick={() => copy(a.text, i)}
+                  onClick={() => useAnswer(a.text, i, a)}
                   className="w-full bg-slate-800 hover:bg-slate-700 py-3 rounded-xl flex justify-center gap-2 transition"
                 >
                   {copied === i ? <Check /> : <Copy />}
-                  {copied === i ? (isEn ? "Copied" : "Gekopieerd") : isEn ? "Copy this reply" : "Kopieer dit antwoord"}
+                  {copied === i
+                    ? isEn ? "Copied & selected" : "Gekopieerd & gekozen"
+                    : isEn ? "Use this reply" : "Gebruik dit antwoord"}
                 </button>
               </div>
             ))}

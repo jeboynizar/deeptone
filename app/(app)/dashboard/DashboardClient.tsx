@@ -14,6 +14,8 @@ const TOOL_COLORS: Record<string, string> = {
   flirt: "border-pink-500/40 bg-pink-600/10",
   strategie: "border-emerald-500/40 bg-emerald-600/10",
   toxicity: "border-red-500/40 bg-red-600/10",
+  timeline: "border-indigo-500/40 bg-indigo-600/10",
+  tone: "border-blue-500/40 bg-blue-600/10",
 };
 
 export default function DashboardPage() {
