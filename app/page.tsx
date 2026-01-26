@@ -1,8 +1,8 @@
-
 "use client";
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { useRef } from "react";
 
 const personas = [
   {
@@ -64,6 +64,11 @@ const personas = [
 
 export default function HomeClient() {
   const router = useRouter();
+  const toolsRef = useRef<HTMLDivElement>(null);
+
+  function scrollToTools() {
+    toolsRef.current?.scrollIntoView({ behavior: "smooth" });
+  }
 
   return (
     <main className="relative min-h-screen text-white overflow-hidden">
@@ -85,37 +90,58 @@ export default function HomeClient() {
         </div>
       </header>
 
-      {/* HERO */}
-      <section className="pt-40 pb-32 text-center">
+      {/* INTRO / UITLEG */}
+      <section className="pt-44 pb-32 px-6 text-center max-w-3xl mx-auto">
         <motion.h1
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-5xl md:text-6xl font-extrabold"
+          className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          Ze zeggen iets.
-          <br />
-          <span className="text-red-500">Maar het betekent iets anders.</span>
+          Dit is DeepTone.
         </motion.h1>
 
-        <p className="mt-6 text-xl text-slate-400">
-          Zie wat er écht speelt.
-        </p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3, duration: 0.8 }}
+          className="mt-6 text-xl text-slate-400 leading-relaxed"
+        >
+          DeepTone helpt je begrijpen wat er onder woorden gebeurt.
+          <br />
+          Niet wat iemand zegt — maar wat het <span className="text-white">doet</span>.
+        </motion.p>
 
-        {/* SCROLL ARROW */}
-        <div className="mt-16 text-3xl text-slate-500 animate-bounce">↓</div>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5, duration: 0.8 }}
+          className="mt-8 text-slate-500"
+        >
+          Kies straks een perspectief en zie wat er écht speelt.
+        </motion.p>
+
+        {/* SCROLL PIJL */}
+        <button
+          onClick={scrollToTools}
+          className="mt-16 text-3xl text-slate-500 animate-bounce hover:text-white transition"
+          aria-label="Scroll naar functies"
+        >
+          ↓
+        </button>
       </section>
 
-      {/* PERSONA GRID */}
-      <section className="px-6 pb-40">
+      {/* FUNCTIES */}
+      <section ref={toolsRef} className="px-6 pb-32">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
           {personas.map((p, i) => (
             <motion.div
               key={p.key}
               initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              whileHover={{ scale: 1.18, y: -20 }}
+              whileHover={{ scale: 1.15, y: -18 }}
               className="relative cursor-pointer rounded-2xl overflow-hidden border border-slate-700"
               onClick={() => router.push(p.href)}
             >
@@ -127,7 +153,7 @@ export default function HomeClient() {
                 transition={{ duration: 0.6 }}
               />
 
-              {/* DARK OVERLAY */}
+              {/* OVERLAY */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30" />
 
               {/* CONTENT */}
@@ -145,6 +171,26 @@ export default function HomeClient() {
             </motion.div>
           ))}
         </div>
+      </section>
+
+      {/* START ANALYSE */}
+      <section className="pb-40 text-center">
+        <motion.h2
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-4xl font-extrabold"
+        >
+          Klaar om te kijken wat er écht speelt?
+        </motion.h2>
+
+        <button
+          onClick={() => router.push("/analyze")}
+          className="mt-10 px-10 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
+        >
+          Start analyse
+        </button>
       </section>
 
       {/* FOOTER */}
