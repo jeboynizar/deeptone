@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
+import { registerRun } from "@/lib/feedback";
+import FeedbackModal from "@/components/FeedbackModal";
 
 type Answer = {
   label: string;
@@ -19,6 +21,8 @@ export default function RewriteClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [showHelpInline, setShowHelpInline] = useState(false);
 
   // Prefill from previous tool (Analyzer etc.)
   useEffect(() => {
@@ -26,7 +30,9 @@ export default function RewriteClient() {
     if (cached && !text) {
       setText(cached);
     }
-  }, [text]);
+    // only once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function runRewrite() {
     if (!text.trim() || !intent.trim()) {
@@ -52,6 +58,11 @@ export default function RewriteClient() {
       }
 
       setAnswers(data.result.answers || []);
+
+      // Show feedback prompt on 3e run van de dag
+      if (registerRun()) {
+        setShowFeedback(true);
+      }
     } catch {
       setError("Server error");
     } finally {
@@ -83,8 +94,30 @@ export default function RewriteClient() {
           <Link href="/dashboard" className="text-purple-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold">Rewrite</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold">Rewrite</h1>
+            <button
+              type="button"
+              onClick={() => setShowHelpInline((v) => !v)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition"
+              aria-label="Uitleg"
+            >
+              <HelpCircle size={18} />
+            </button>
+          </div>
           <p className="text-slate-300 text-lg">Kies hoe je reageert — zonder spanning of drama</p>
+
+          {showHelpInline && (
+            <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+              <p className="font-semibold text-white">Hoe gebruik je Rewrite?</p>
+              <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <li>Plak bovenin het bericht dat je ontving (hun bericht).</li>
+                <li>Schrijf kort je intentie: wat wil jij bereiken met je antwoord?</li>
+                <li>Druk op "Maak antwoorden" en kies het voorstel dat past.</li>
+                <li>Je kunt het gekozen antwoord kopiëren én opslaan op je dashboard.</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -159,6 +192,10 @@ export default function RewriteClient() {
             ))}
           </div>
         </div>
+
+        {showFeedback && (
+          <FeedbackModal tool="rewrite" onClose={() => setShowFeedback(false)} />
+        )}
       </div>
     </div>
   );

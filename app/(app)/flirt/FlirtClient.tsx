@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { saveToDashboard } from "@/lib/dashboard";
 import type { DashboardItem } from "@/lib/dashboard";
@@ -22,6 +22,7 @@ export default function FlirtClient() {
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [data, setData] = useState<FlirtResult | null>(null);
+  const [showHelp, setShowHelp] = useState(false);
 
 
   async function runFlirt() {
@@ -71,8 +72,29 @@ export default function FlirtClient() {
           <Link href="/dashboard" className="text-pink-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold">Flirt</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold">Flirt</h1>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition"
+              aria-label="Uitleg"
+            >
+              <HelpCircle size={18} />
+            </button>
+          </div>
           <p className="text-slate-300 text-lg">Kies hoe je spanning opbouwt — zonder needy te worden</p>
+
+          {showHelp && (
+            <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+              <p className="font-semibold text-white">Hoe gebruik je Flirt?</p>
+              <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <li>Plak het bericht waarop je wil reageren.</li>
+                <li>Klik op "Geef rizz" om meerdere opties te krijgen.</li>
+                <li>Kopieer de vibe die past; sla op in je dashboard indien nodig.</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

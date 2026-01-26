@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { HelpCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import PageShell from "@/components/pageshell";
@@ -44,6 +45,7 @@ export default function AnalyzeClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
   const canRun = text.trim().length >= 5;
@@ -144,13 +146,34 @@ export default function AnalyzeClient() {
             <div className="relative rounded-2xl p-[1px] bg-gradient-to-br from-blue-500/30 via-slate-700/20 to-emerald-500/20">
               <div className="rounded-2xl bg-slate-950/70 border border-slate-800/70 p-4 md:p-6">
                 <div className="mb-4">
-                  <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
-                    Plak je gesprek
-                  </h2>
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-xl md:text-2xl font-extrabold tracking-tight">
+                      Plak je gesprek
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setShowHelp((v) => !v)}
+                      className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-800 bg-slate-900/70 hover:border-slate-600 transition"
+                      aria-label="Uitleg"
+                    >
+                      <HelpCircle size={18} />
+                    </button>
+                  </div>
                   <p className="text-slate-400 text-sm md:text-base mt-1">
                     Krijg 1 duidelijke volgende stap + waarom.
                   </p>
                 </div>
+
+                {showHelp && (
+                  <div className="mb-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+                    <p className="font-semibold text-white">Hoe gebruik je Analyzer?</p>
+                    <ul className="list-disc list-inside space-y-1 text-slate-300">
+                      <li>Plak het volledige gesprek (jij + ander).</li>
+                      <li>Je krijgt 1 kern, signaal en beste volgende tool.</li>
+                      <li>Gebruik de knoppen om direct door te klikken met dezelfde input.</li>
+                    </ul>
+                  </div>
+                )}
 
                 <textarea
                   ref={textareaRef}

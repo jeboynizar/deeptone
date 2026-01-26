@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { saveToDashboard } from "@/lib/dashboard";
 
@@ -30,6 +30,7 @@ export default function ToneClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const [showHelp, setShowHelp] = useState(false);
 
   const canRun = text.trim().length > 3 && customTone.trim().length > 3;
 
@@ -90,8 +91,29 @@ export default function ToneClient() {
           <Link href="/dashboard" className="text-blue-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold">Tone Changer</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold">Tone Changer</h1>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition"
+              aria-label="Uitleg"
+            >
+              <HelpCircle size={18} />
+            </button>
+          </div>
           <p className="text-slate-300 text-lg">Zeg exact hetzelfde — maar laat het anders voelen</p>
+
+          {showHelp && (
+            <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+              <p className="font-semibold text-white">Hoe gebruik je Tone?</p>
+              <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <li>Plak je originele tekst.</li>
+                <li>Kies of typ de gewenste tone (bv. zakelijk, speels).</li>
+                <li>Klik "Verander tone" en kopieer of sla op.</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

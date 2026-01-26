@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, HelpCircle } from "lucide-react";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
@@ -12,6 +12,7 @@ export default function StrategieClient() {
   const [result, setResult] = useState<StrategieResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showHelp, setShowHelp] = useState(false);
 
   const canRun = situation.trim().length > 5;
 
@@ -65,8 +66,29 @@ export default function StrategieClient() {
           <Link href="/dashboard" className="text-emerald-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold">Strategie</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold">Strategie</h1>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition"
+              aria-label="Uitleg"
+            >
+              <HelpCircle size={18} />
+            </button>
+          </div>
           <p className="text-slate-300 text-lg">Wat is slim — en wat kost je positie?</p>
+
+          {showHelp && (
+            <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+              <p className="font-semibold text-white">Hoe gebruik je Strategie?</p>
+              <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <li>Beschrijf de situatie feitelijk, zonder emotie.</li>
+                <li>Je krijgt dynamiek, risico en de beste zet nu.</li>
+                <li>Bewaar de beste zet automatisch op je dashboard.</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

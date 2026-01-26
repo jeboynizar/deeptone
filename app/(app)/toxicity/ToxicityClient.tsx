@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Copy, Check } from "lucide-react";
+import { ArrowRight, Copy, Check, HelpCircle } from "lucide-react";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
@@ -13,6 +13,7 @@ export default function ToxicityClient() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const [showHelp, setShowHelp] = useState(false);
 
 
 
@@ -73,8 +74,29 @@ export default function ToxicityClient() {
           <Link href="/dashboard" className="text-red-300 text-sm font-semibold hover:text-white">
             ← Terug
           </Link>
-          <h1 className="text-4xl font-extrabold">Toxicity</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold">Toxicity</h1>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/70 hover:border-slate-500 transition"
+              aria-label="Uitleg"
+            >
+              <HelpCircle size={18} />
+            </button>
+          </div>
           <p className="text-slate-300 text-lg">Zie wat er misgaat — en hoe je sterk blijft</p>
+
+          {showHelp && (
+            <div className="mt-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-sm text-slate-200 space-y-2">
+              <p className="font-semibold text-white">Hoe gebruik je Toxicity?</p>
+              <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <li>Plak het bericht/gesprek dat onveilig voelt.</li>
+                <li>Je krijgt rode vlaggen, verborgen dynamiek en risico.</li>
+                <li>Gebruik de beste reactie of sla hem op.</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
