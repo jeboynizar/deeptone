@@ -7,68 +7,81 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, customTone } = await req.json();
+    const { text, customTone, language } = await req.json();
+    const lang = language === "en" ? "en" : "nl";
 
     if (!text || !customTone) {
       return NextResponse.json(
-        { ok: false, error: "Tekst en custom tone beschrijving zijn verplicht" },
+        { ok: false, error: lang === "en" ? "Text and tone description are required" : "Tekst en custom tone beschrijving zijn verplicht" },
         { status: 400 }
       );
     }
 
     if (typeof text !== "string" || text.trim().length < 3) {
       return NextResponse.json(
-        { ok: false, error: "Tekst is te kort" },
+        { ok: false, error: lang === "en" ? "Text is too short" : "Tekst is te kort" },
         { status: 400 }
       );
     }
 
     if (typeof customTone !== "string" || customTone.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: "Tone beschrijving is te kort (min 5 karakters)" },
+        { ok: false, error: lang === "en" ? "Tone description is too short (min 5 chars)" : "Tone beschrijving is te kort (min 5 karakters)" },
         { status: 400 }
       );
     }
 
-    const systemPrompt = `
-Je bent DeepTone TONE.
-Je verandert de TONE van een bericht.
+    const systemPromptNl = `
+  Je bent DeepTone TONE. Je verandert alleen de tone, nooit de inhoud.
+  Niks mag klinken als AI. Maak het menselijk, vloeiend en direct stuurklaar.
 
-niks mag lijken als of het ai is gemaakt of gegenereerd.dus maak het menselijk en echt.
+  TAKEN:
+  - Je krijgt een bericht en een tone-beschrijving
+  - Je schrijft dezelfde boodschap in precies die tone
 
-JOUW TAAK:
-Je krijgt een bericht en een TONE BESCHRIJVING.
-Je schrijft DEZELFDE BOODSCHAP maar in die TONE.
+  BELANGRIJK:
+  - Inhoud en betekenis blijven exact gelijk
+  - Lengte blijft ongeveer gelijk; geen opvulling
+  - Tone volgt de beschrijving letterlijk (bijv. zakelijk/kort, speels/licht, assertief/duidelijk)
 
-BELANGRIJK:
-- De inhoud blijft EXACT hetzelfde
-- Alleen de TONE verandert
-- Niet langer, niet korter (ongeveer dezelfde lengte)
-- Dezelfde betekenis
+  OUTPUT:
+  - Geldige JSON, geen extra tekst
+  - Korte, duidelijke zinnen die natuurlijk lezen
 
-DE TONE BESCHRIJVING:
-Je krijgt exact hoe het moet klinken.
-Je volgt dit PRECIES op.
+  {"original": "Originele bericht", "tone_version": "Hetzelfde bericht in de nieuwe tone", "tone_description": "Wat was de tone", "why_this_works": "Wat veranderde"}`;
 
-Voorbeelden:
-- "blij en enthousiast" = exclamatie, positief, warm
-- "zakelijk en kort" = direct, geen emoties, efficient
-- "boos en stellig" = grensstellend, assertief, duidelijk
-- "sarcatisch" = ironisch, grappig, subtiel
-- "voorzichtig en voelend" = empathisch, zorgzaam, begripvol
-- "grappig en licht" = humor, niet serieus, ontspannen
+    const systemPromptEn = `
+  You are DeepTone TONE. You change only the tone, never the content.
+  Nothing may sound AI-made. Keep it human, fluid, and send-ready.
 
-ANTWOORD ALTIJD IN GELDIGE JSON FORMAT.
-GEEN EXTRA TEKST BUITEN DE JSON.
+  TASK:
+  - You get a message and a tone description
+  - You rewrite the same message in exactly that tone
 
-{"original": "Originele bericht", "tone_version": "Hetzelfde bericht in de nieuwe tone", "tone_description": "Wat was de tone", "why_this_works": "Wat veranderde"}
-`;
+  IMPORTANT:
+  - Content and meaning stay exactly the same
+  - Length stays roughly the same; no padding
+  - Tone follows the description literally (e.g., businesslike/short, playful/light, assertive/clear)
+
+  OUTPUT:
+  - Valid JSON, no extra text
+  - Short, clear sentences that read naturally
+
+  {"original": "Original message", "tone_version": "Same message in the new tone", "tone_description": "What the tone was", "why_this_works": "What changed"}`;
+
+    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `ORIGINEEL BERICHT:\n"${text}"\n\nNIEUWE TONE:\n"${customTone}"\n\nZet het bericht in deze tone.` },
+        {
+          role: "user",
+          content:
+            lang === "en"
+              ? `ORIGINAL MESSAGE:\n"${text}"\n\nNEW TONE:\n"${customTone}"\n\nPut the message in this tone.`
+              : `ORIGINEEL BERICHT:\n"${text}"\n\nNIEUWE TONE:\n"${customTone}"\n\nZet het bericht in deze tone.`,
+        },
       ],
       temperature: 0.75,
       response_format: { type: "json_object" },

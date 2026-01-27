@@ -7,61 +7,45 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, intent } = await req.json();
+    const { text, intent, language } = await req.json();
+    const lang = language === "en" ? "en" : "nl";
 
     if (!text?.trim() || !intent?.trim()) {
       return NextResponse.json(
-        { ok: false, error: "Tekst en intent zijn verplicht" },
+        { ok: false, error: lang === "en" ? "Text and intent are required" : "Tekst en intent zijn verplicht" },
         { status: 400 }
       );
     }
 
-    const systemPrompt = `
+    const systemPromptNl = `
 Je bent DeepTone REWRITE.
-
-Je schrijft MEERDERE mogelijke antwoorden op een bericht dat IK heb gekregen.
-Elk antwoord heeft een andere toon of invalshoek.
+Doel: 2-4 stuurklare antwoorden met verschillende toon/aanpak die mijn intentie het beste dienen.
 
 BELANGRIJK:
-- Jij beslist PER ANTWOORD of het kort of langer moet zijn
-- Schrijf nooit meer tekst dan nodig
-- Sommige antwoorden mogen één zin zijn
-- Andere mogen iets langer zijn als dat beter werkt
+- Jij kiest per antwoord de juiste lengte; nooit langer dan nodig
+- Sommige antwoorden mogen één korte zin zijn; andere iets langer als dat echt beter werkt
+- Niks mag klinken als AI; menselijk, direct, vloeiend
 
--niks mag lijken als of het ai is gemaakt of gegenereerd.dus maak het menselijk en echt.
-
-STIJL (voor ALLE antwoorden):
-- Natuurlijk
-- Kalm
-- Zelfverzekerd
-- Geen oververkoop
-- Geen nervositeit
+STIJL (voor alle antwoorden):
+- Natuurlijk, kalm, zelfverzekerd, geen overselling
+- Geen nervositeit; stevig maar niet agressief
 
 HOUDING:
-- Grenzen
-- Eerlijk
-- Interesse zonder druk
+- Grenzen, eerlijk, interesse zonder druk
 - Licht humoristisch als passend
 
 VERBODEN:
-- 
-
 - Therapie- of coachtaal
-- Smeken
-- Overuitleg
-- Moraliseren
-    
-STRUCTUUR:
-- Geen lijstjes in de antwoorden
-- Geen meta-commentaar
-- Alleen het bericht zelf
+- Smeken of verontschuldigen
+- Overuitleg of moraliseren
+- Opsommingstekens of meta-commentaar in het antwoord
 
 OUTPUT REGELS:
 - Geef 2 tot 4 antwoorden
-- Ieder antwoord is anders in toon of aanpak
+- Elk antwoord heeft een andere toon/aanpak
 - GEEN extra tekst buiten JSON
 
-FORMAAT (STRICT):
+FORMAT (STRICT):
 {
   "answers": [
     {
@@ -70,8 +54,48 @@ FORMAAT (STRICT):
       "why_this_works": "korte uitleg waarom dit werkt"
     }
   ]
-}
-`;
+}`;
+
+    const systemPromptEn = `
+You are DeepTone REWRITE.
+Goal: provide 2-4 send-ready replies with different tones/angles that best serve my intent.
+
+IMPORTANT:
+- You pick the right length per answer; never longer than needed
+- Some answers can be one short sentence; others a bit longer if that’s clearly better
+- Nothing may sound AI-made; human, fluid, direct
+
+STYLE (for all answers):
+- Natural, calm, confident; no overselling
+- Steady, not aggressive, not nervous
+
+STANCE:
+- Boundaried, honest, interested without pressure
+- Light humor if it fits
+
+FORBIDDEN:
+- Therapy/coach language
+- Begging or apologizing
+- Over-explaining or moralizing
+- Bullet lists or meta commentary in the answer
+
+OUTPUT RULES:
+- Give 2 to 4 answers
+- Each answer differs in tone/approach
+- NO extra text outside JSON
+
+FORMAT (STRICT):
+{
+  "answers": [
+    {
+      "label": "short description of the tone",
+      "text": "the exact reply I should send",
+      "why_this_works": "brief why this works"
+    }
+  ]
+}`;
+
+    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4.1-mini",
@@ -79,7 +103,10 @@ FORMAAT (STRICT):
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"`,
+          content:
+            lang === "en"
+              ? `THEIR MESSAGE:\n"${text}"\n\nYOUR INTENT:\n"${intent}"`
+              : `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"`,
         },
       ],
       temperature: 0.8,

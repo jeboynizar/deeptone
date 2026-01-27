@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Trash } from "lucide-react";
+import { Copy, Trash, ArrowRight } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import {
   getDashboard,
   clearDashboard,
@@ -23,6 +24,7 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState<string | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const { user } = useUser();
+  const router = useRouter();
   const firstName = user?.firstName || user?.username || "vriend";
 
   useEffect(() => {
@@ -49,6 +51,12 @@ export default function DashboardPage() {
   function clearAll() {
     clearDashboard();
     setItems([]);
+  }
+
+  function openItem(item: DashboardItem) {
+    sessionStorage.setItem("deeptone_input", item.text);
+    sessionStorage.removeItem("deeptone_autorun");
+    router.push(`/${item.tool}`);
   }
 
   return (
@@ -95,19 +103,27 @@ export default function DashboardPage() {
               key={item.id}
               className={`rounded-2xl border p-5 backdrop-blur bg-slate-950/60 ${TOOL_COLORS[item.tool]}`}
             >
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center justify-between mb-3 gap-3">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-slate-400">{item.tool}</p>
                   <p className="font-semibold text-white">{item.label}</p>
                 </div>
 
-                <button
-                  onClick={() => copy(item.text, item.id)}
-                  className="flex items-center gap-2 text-sm text-slate-200 hover:text-white"
-                >
-                  <Copy size={16} />
-                  {copied === item.id ? "Gekopieerd" : "Kopieer"}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => openItem(item)}
+                    className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 hover:bg-slate-800 text-slate-100"
+                  >
+                    <ArrowRight size={14} /> Open
+                  </button>
+                  <button
+                    onClick={() => copy(item.text, item.id)}
+                    className="flex items-center gap-2 text-sm text-slate-200 hover:text-white"
+                  >
+                    <Copy size={16} />
+                    {copied === item.id ? "Gekopieerd" : "Kopieer"}
+                  </button>
+                </div>
               </div>
 
               <p className="whitespace-pre-line text-white leading-relaxed">{item.text}</p>
