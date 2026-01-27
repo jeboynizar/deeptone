@@ -38,7 +38,7 @@ function toolReason(t: string) {
 
 export default function AnalyzeClient() {
   const router = useRouter();
-  const { isSignedIn, isLoaded } = useAuth();
+  const { isSignedIn } = useAuth();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const { lang, isEn } = useLanguage();
 
@@ -48,6 +48,7 @@ export default function AnalyzeClient() {
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
   const nextTool = useMemo(() => result?.best_next_tool || "", [result]);
   const canRun = text.trim().length >= 5;
@@ -60,34 +61,6 @@ export default function AnalyzeClient() {
       setText(cached);
     }
   }, []);
-
-  // Redirect naar login als niet ingelogd
-  if (isLoaded && !isSignedIn) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6">
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-bold">Je moet inloggen</h1>
-          <p className="text-slate-400 text-lg">
-            DeepTone is alleen voor ingelogde gebruikers.
-          </p>
-          <button
-            onClick={() => router.push("/sign-in")}
-            className="px-8 py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-lg font-bold transition"
-          >
-            Ga naar inloggen
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <p className="text-slate-400">Laden...</p>
-      </div>
-    );
-  }
 
   async function run() {
     setError(null);
@@ -122,6 +95,9 @@ export default function AnalyzeClient() {
       if (!res.ok || !data.ok) throw new Error(data.error || "Analyse mislukt");
 
       setResult(data.result);
+      if (!isSignedIn) {
+        setShowLoginPrompt(true);
+      }
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -320,6 +296,29 @@ export default function AnalyzeClient() {
                       ? "Tip: use Tone if the message is fine but you want a different vibe."
                       : "Tip: gebruik Tone als je boodschap klopt, maar je anders wil overkomen."}
                   </p>
+                </div>
+              </div>
+            )}
+
+            {showLoginPrompt && (
+              <div className="rounded-2xl border border-blue-600/40 bg-blue-600/10 p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-semibold text-blue-200">
+                      {isEn ? "Save & continue" : "Sla op en ga verder"}
+                    </p>
+                    <p className="text-slate-200 text-sm">
+                      {isEn
+                        ? "Sign in to save this analysis and keep your thread across tools."
+                        : "Log in om deze analyse op te slaan en verder te gaan tussen tools."}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => router.push("/sign-in")}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-sm font-semibold shadow-lg shadow-blue-500/25"
+                  >
+                    {isEn ? "Sign in" : "Inloggen"}
+                  </button>
                 </div>
               </div>
             )}
