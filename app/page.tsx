@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const personas = [
   {
@@ -66,9 +66,15 @@ export default function HomeClient() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(true);
+  const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
-  const [tourCompleted, setTourCompleted] = useState(true);
-  const [termsAccepted, setTermsAccepted] = useState(true);
+  const [tourDone, setTourDone] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const done = sessionStorage.getItem("deeptone_tour_done") === "1";
+    if (done) setTourDone(true);
+  }, []);
 
   function handleDemoRun() {
     setShowExample(true);
@@ -84,35 +90,34 @@ export default function HomeClient() {
 
   const steps = [
     {
-      title: "Step 1: paste your text",
-      body: "Scroll down and paste a message. This is the only input you need.",
+      title: "Step 1: analyze here",
+      body: "Paste your message in Analyze to see tone, intent, and strategy.",
       actionLabel: "Go to input",
       action: scrollToInput,
     },
     {
-      title: "Step 2: run the example",
-      body: "Click 'Run example' to see the output format before sending yours.",
+      title: "Step 2: preview output",
+      body: "Hit 'Run example' to view the exact output format before sending your own text.",
       actionLabel: "Run example",
       action: handleDemoRun,
     },
     {
-      title: "Step 3: pick a tool",
-      body: "Choose Analyze, Tone, Flirt, or another tool to continue with the same text.",
+      title: "Step 3: continue in a tool",
+      body: "Pick Analyze, Tone, Flirt, or another tool and keep the same text context.",
       actionLabel: "Go to tools",
-      action: scrollToTools,
-    },
-    {
-      title: "Step 4: agree to terms",
-      body: "Confirm the terms to unlock sign-in.",
-      requiresTerms: true,
+      action: () => scrollToTools(false),
     },
   ];
 
   const atLastStep = tourStep === steps.length - 1;
   const loginLocked = false;
 
-  function scrollToTools() {
+  function scrollToTools(openTour?: boolean) {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (openTour && !tourDone) {
+      setTourOpen(true);
+      setTourStep(0);
+    }
   }
 
   function scrollToInput() {
@@ -148,7 +153,7 @@ export default function HomeClient() {
 
       {/* INTRO / UITLEG */}
       <section className="pt-44 pb-20 px-6 text-center max-w-3xl mx-auto">
-        <p className="text-sm uppercase tracking-[0.3em] text-slate-400 mb-3">DeepTone</p>
+        <p className="text-base md:text-lg uppercase tracking-[0.28em] text-slate-200 font-semibold mb-4">DeepTone</p>
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -196,8 +201,8 @@ export default function HomeClient() {
 
         {/* SCROLL PIJL */}
         <button
-          onClick={scrollToTools}
-          className="mt-10 text-3xl text-slate-500 animate-bounce hover:text-white transition"
+          onClick={() => scrollToTools(true)}
+          className="mt-10 text-4xl text-slate-300 animate-bounce hover:text-white transition"
           aria-label="Scroll to features"
         >
           ↓
@@ -425,6 +430,75 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
+
+      {/* GUIDED TOUR OVERLAY (shows once when triggered) */}
+      {tourOpen && !tourDone && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[360px] rounded-2xl border border-slate-800 bg-black/90 backdrop-blur p-4 shadow-2xl">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Quick tour</p>
+              <h4 className="text-lg font-semibold text-white">{steps[tourStep].title}</h4>
+              <p className="text-sm text-slate-300 mt-1">{steps[tourStep].body}</p>
+            </div>
+            <button
+              onClick={() => setTourOpen(false)}
+              className="text-slate-500 hover:text-white text-sm"
+              aria-label="Close tour"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-slate-400 text-xs">
+              <button
+                onClick={() => setTourStep((s) => Math.max(0, s - 1))}
+                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
+              >
+                ←
+              </button>
+              <span>
+                Step {tourStep + 1} / {steps.length}
+              </span>
+              <button
+                onClick={() => setTourStep((s) => Math.min(steps.length - 1, s + 1))}
+                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
+              >
+                →
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {steps[tourStep].action && (
+                <button
+                  onClick={steps[tourStep].action}
+                  className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500"
+                >
+                  {steps[tourStep].actionLabel}
+                </button>
+              )}
+              {atLastStep && (
+                <button
+                  onClick={() => {
+                    setTourDone(true);
+                    setTourOpen(false);
+                    try {
+                      if (typeof window !== "undefined") {
+                        sessionStorage.setItem("deeptone_tour_done", "1");
+                      }
+                    } catch (e) {
+                      // ignore
+                    }
+                  }}
+                  className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-500"
+                >
+                  Finish tour
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* TERMS */}
       <section className="pb-20 px-6">
