@@ -51,6 +51,7 @@ OUTPUT REGELS:
 - Geef precies 3 antwoorden: 2 normaal (menselijk/steady) + 1 extra zelfverzekerde
 - Zet het zelfverzekerde antwoord als laatste en label het duidelijk
 - Elk antwoord heeft een andere toon/aanpak
+- Zet de adviesregel altijd bovenaan in JSON, daaronder de antwoorden
 - GEEN extra tekst buiten JSON
 
 FORMAT (STRICT):
@@ -99,6 +100,7 @@ OUTPUT RULES:
 - Give exactly 3 answers: 2 normal (human/steady) + 1 more self-assured
 - Put the self-assured one last and label it clearly
 - Each answer differs in tone/approach
+- Advice line must be first in JSON, answers below it
 - NO extra text outside JSON
 
 FORMAT (STRICT):

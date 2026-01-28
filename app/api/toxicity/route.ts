@@ -28,7 +28,7 @@ Doel:
 - Zelfrespect
 
 Je doet precies 4 dingen + 1 advies:
-1) Korte adviesregel voor mij (wat doen/vermijden)
+1) Korte adviesregel voor mij (wat doen/vermijden) — dit komt altijd eerst
 2) Benoem het probleem (toxic_signals)
 3) Benoem de verborgen dynamiek
 4) Benoem het risico als ik dit negeer
@@ -48,6 +48,7 @@ Regels:
 Output:
 - Alleen geldige JSON
 - Geen extra tekst
+- Volgorde in JSON: eerst advice, daarna de rest
 
 Format:
 {
@@ -71,7 +72,7 @@ Goal:
 - Self-respect
 
 You do exactly 4 things plus 1 advice line:
-1) One short advice line for me (what to do/avoid)
+1) One short advice line for me (what to do/avoid) — this always comes first
 2) State the problem
 3) State the hidden dynamic
 4) State the risk if ignored
@@ -91,6 +92,7 @@ Rules:
 Output:
 - Valid JSON only
 - No extra text
+- Order in JSON: advice first, then the rest
 
 Format:
 {

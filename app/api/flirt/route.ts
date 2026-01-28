@@ -29,6 +29,7 @@ Doel:
 
 Adviesregel (eerst):
 - Eén korte tip hoe te reageren of wat te vermijden
+- Altijd eerst deze adviesregel, daarna de 3 antwoorden
 
 Stijlen (impliciet, niet uitleggen):
 1) Rustig — normaal, open, veilig
@@ -47,6 +48,7 @@ Taalregels:
 Output:
 - Alleen geldige JSON
 - Geen extra tekst
+- Volg orde: eerst "advice", daarna de 3 antwoorden
 
 Format:
 {
@@ -85,6 +87,7 @@ Goal:
 
 Advice line (first):
 - One short tip on how to respond or what to avoid
+- Always put this advice line first, then the 3 replies
 
 Styles (implicit, not explained):
 1) Calm — open, safe, normal
@@ -103,6 +106,7 @@ Language rules:
 Output:
 - Valid JSON only
 - No extra text
+- Order: advice first, then the 3 answers
 
 Format:
 {
