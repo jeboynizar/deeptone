@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const personas = [
   {
@@ -66,6 +66,9 @@ export default function HomeClient() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(true);
+  const [tourStep, setTourStep] = useState(0);
+  const [tourCompleted, setTourCompleted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   function handleDemoRun() {
     setShowExample(true);
@@ -78,6 +81,55 @@ export default function HomeClient() {
     }
     router.push("/analyze");
   }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const done = sessionStorage.getItem("deeptone_tour_done") === "1";
+    if (done) {
+      setTourCompleted(true);
+      setTermsAccepted(true);
+    }
+  }, []);
+
+  function completeTour() {
+    setTourCompleted(true);
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("deeptone_tour_done", "1");
+      }
+    } catch (e) {
+      // ignore storage issues
+    }
+  }
+
+  const steps = [
+    {
+      title: "Step 1: paste your text",
+      body: "Scroll down and paste a message. This is the only input you need.",
+      actionLabel: "Go to input",
+      action: scrollToInput,
+    },
+    {
+      title: "Step 2: run the example",
+      body: "Click 'Run example' to see the output format before sending yours.",
+      actionLabel: "Run example",
+      action: handleDemoRun,
+    },
+    {
+      title: "Step 3: pick a tool",
+      body: "Choose Analyze, Tone, Flirt, or another tool to continue with the same text.",
+      actionLabel: "Go to tools",
+      action: scrollToTools,
+    },
+    {
+      title: "Step 4: agree to terms",
+      body: "Confirm the terms to unlock sign-in.",
+      requiresTerms: true,
+    },
+  ];
+
+  const atLastStep = tourStep === steps.length - 1;
+  const loginLocked = !tourCompleted;
 
   function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -99,8 +151,10 @@ export default function HomeClient() {
             Deep<span className="text-blue-500">Tone</span>
           </span>
           <button
-            onClick={() => router.push("/sign-in")}
-            className="text-sm text-slate-300 hover:text-white"
+            onClick={() => !loginLocked && router.push("/sign-in")}
+            className={`text-sm text-slate-300 hover:text-white ${loginLocked ? "opacity-50 cursor-not-allowed" : ""}`}
+            aria-disabled={loginLocked}
+            title={loginLocked ? "Complete the steps to unlock sign-in" : undefined}
           >
             Log in
           </button>
@@ -174,7 +228,7 @@ export default function HomeClient() {
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
             <p className="text-xs uppercase text-slate-400 font-semibold mb-2">Example input</p>
-            <p className="text-white text-lg">“Is good.”</p>
+            <p className="text-white text-lg">"Is good."</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
             <p className="text-xs uppercase text-slate-400 font-semibold">Example output</p>
@@ -392,6 +446,85 @@ export default function HomeClient() {
 
       </section>
 
+      {/* GUIDED TOUR */}
+      {!tourCompleted && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[360px] rounded-2xl border border-slate-800 bg-black/90 backdrop-blur p-4 shadow-2xl">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-400">Guided steps</p>
+              <h4 className="text-lg font-semibold text-white">{steps[tourStep].title}</h4>
+              <p className="text-sm text-slate-300 mt-1">{steps[tourStep].body}</p>
+              {steps[tourStep].requiresTerms && (
+                <label className="mt-3 flex items-center gap-2 text-sm text-slate-200">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                  />
+                  I agree to the terms and conditions.
+                </label>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {steps[tourStep].action && (
+                <button
+                  onClick={steps[tourStep].action}
+                  className="px-2 py-1 rounded-lg bg-blue-600 text-white text-xs hover:bg-blue-500"
+                >
+                  Go
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-slate-400 text-xs">
+              <button
+                onClick={() => setTourStep((s) => Math.max(0, s - 1))}
+                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
+              >
+                ←
+              </button>
+              <span>
+                Step {tourStep + 1} / {steps.length}
+              </span>
+              <button
+                onClick={() => {
+                  if (atLastStep) return;
+                  setTourStep((s) => Math.min(steps.length - 1, s + 1));
+                }}
+                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
+              >
+                →
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {!atLastStep && (
+                <button
+                  onClick={() => setTourStep((s) => Math.min(steps.length - 1, s + 1))}
+                  className="px-3 py-2 rounded-lg bg-slate-800 text-white text-sm hover:bg-slate-700"
+                >
+                  Next
+                </button>
+              )}
+              {atLastStep && (
+                <button
+                  disabled={!termsAccepted}
+                  onClick={() => termsAccepted && completeTour()}
+                  className={`px-3 py-2 rounded-lg text-sm ${
+                    termsAccepted ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-slate-800 text-slate-500 cursor-not-allowed"
+                  }`}
+                >
+                  Accept & finish
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* FOOTER */}
       <footer className="pb-12 px-6">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-300">
@@ -410,6 +543,7 @@ export default function HomeClient() {
             <p className="font-semibold text-white">Status</p>
             <p>Free until 28 February 2026.</p>
             <p>Built for clarity: advice first, ready-to-send answer next.</p>
+            <p>Terms: continue only after accepting below.</p>
           </div>
         </div>
       </footer>
