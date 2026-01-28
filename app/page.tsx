@@ -65,18 +65,7 @@ export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
-  const redirectTimer = useRef<number | null>(null);
   const [showExample, setShowExample] = useState(true);
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState("\u200b");
-
-  useEffect(() => {
-    return () => {
-      if (redirectTimer.current) {
-        clearTimeout(redirectTimer.current);
-      }
-    };
-  }, []);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourDone, setTourDone] = useState(false);
@@ -136,19 +125,13 @@ export default function HomeClient() {
   }
 
   function startAnalyzeFlow() {
-    setToastMessage("Zo werkt het: plak je tekst, log in, en we sturen je direct door naar de analyzer.");
-    setToastVisible(true);
-    if (redirectTimer.current) {
-      clearTimeout(redirectTimer.current);
+    if (typeof window !== "undefined") {
+      window.alert("How it works: 1) Plak je tekst. 2) Log in. 3) We sturen je direct door naar de analyzer.");
     }
-    redirectTimer.current = window.setTimeout(() => {
-      setToastVisible(false);
-      router.push("/sign-in?redirect=/analyze");
-    }, 1200);
+    router.push("/sign-in?redirect=/analyze");
   }
 
   return (
-    <>
     <main className="relative min-h-screen text-white overflow-hidden">
       {/* BACKGROUND */}
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-blue-950 via-black to-black" />
@@ -221,6 +204,25 @@ export default function HomeClient() {
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Speed: ~5 seconds</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">No storage. No trackers.</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">We look at why, not just what</span>
+        </div>
+
+        {/* HOW IT WORKS */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
+            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 1</p>
+            <p className="text-lg font-semibold text-white">Plak je tekst</p>
+            <p className="text-sm text-slate-300">We gebruiken het alleen voor deze analyse; niets wordt opgeslagen.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
+            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 2</p>
+            <p className="text-lg font-semibold text-white">Log in</p>
+            <p className="text-sm text-slate-300">Na klikken sturen we je naar login en meteen door naar de analyzer.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
+            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 3</p>
+            <p className="text-lg font-semibold text-white">Krijg advies + 3 replies</p>
+            <p className="text-sm text-slate-300">Hoofdanalyse, concrete replieken en risicosignalen binnen enkele seconden.</p>
+          </div>
         </div>
 
         {/* SCROLL PIJL */}
@@ -564,19 +566,5 @@ export default function HomeClient() {
         </div>
       </footer>
     </main>
-    {toastVisible && (
-      <div className="fixed inset-x-0 bottom-6 flex justify-center px-4">
-        <div className="max-w-xl w-full rounded-2xl border border-slate-700 bg-black/90 px-4 py-3 text-sm text-slate-100 shadow-2xl">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 text-lg">ℹ️</span>
-            <div>
-              <p className="font-semibold">Bijna klaar</p>
-              <p className="text-slate-200">{toastMessage}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    )}
-    </>
   );
 }
