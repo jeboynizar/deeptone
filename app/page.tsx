@@ -92,7 +92,7 @@ export default function HomeClient() {
 
       {/* FREE PERIOD NOTICE */}
       <div className="mt-16 w-full bg-emerald-600/15 border-b border-emerald-500/30 text-emerald-100 text-center py-2 px-4">
-        Tot 28 februari 2026 is DeepTone gratis te gebruiken.
+        Tot 28 februari 2026 is DeepTone gratis te gebruiken. / DeepTone is free to use until 28 February 2026.
       </div>
 
       {/* INTRO / UITLEG */}
@@ -104,6 +104,8 @@ export default function HomeClient() {
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
           DeepTone leest wat woorden <span className="text-blue-400">doen</span>.
+          <br />
+          DeepTone reads what words <span className="text-blue-400">do</span>.
         </motion.h1>
 
         <motion.p
@@ -114,6 +116,8 @@ export default function HomeClient() {
         >
           Plak je chat of bericht. Je krijgt één duidelijke adviesregel en stuurklare antwoorden
           voor situaties als flirten, grenzen stellen of toon aanpassen.
+          <br />
+          Paste your chat. You get one clear advice line plus send-ready replies for flirting, boundaries, or tone fixes.
         </motion.p>
 
         <motion.p
@@ -123,6 +127,8 @@ export default function HomeClient() {
           className="mt-4 text-slate-400"
         >
           Eigenaar: Xerova. DeepTone draait zonder marketingpraat, alleen heldere output.
+          <br />
+          Owner: Xerova. No fluff, just clear output.
         </motion.p>
 
         {/* SCROLL PIJL */}
@@ -138,10 +144,12 @@ export default function HomeClient() {
       {/* FUNCTIES */}
       <section ref={toolsRef} className="px-6 pb-32">
         <div className="max-w-4xl mx-auto text-center mb-12 space-y-3">
-          <h2 className="text-3xl font-extrabold">Wat krijg je?</h2>
+          <h2 className="text-3xl font-extrabold">Wat krijg je? / What you get</h2>
           <p className="text-slate-300">
             Eén adviesregel + direct stuurklare antwoorden, per perspectief (analyzer, flirt, rewrite, tone,
             strategie, timeline, toxicity). Kies een tool en werk vanuit dezelfde input verder.
+            <br />
+            One advice line + send-ready replies, per perspective. Pick a tool and continue with the same input.
           </p>
         </div>
 
@@ -195,6 +203,8 @@ export default function HomeClient() {
           className="text-4xl font-extrabold"
         >
           Klaar om te kijken wat er écht speelt?
+          <br />
+          Ready to see what’s really happening?
         </motion.h2>
 
         <button
@@ -209,16 +219,16 @@ export default function HomeClient() {
       <section className="pb-40 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Wie</h3>
-            <p className="text-slate-300">DeepTone wordt gemaakt en beheerd door Xerova.</p>
+            <h3 className="text-lg font-semibold mb-2">Wie / Who</h3>
+            <p className="text-slate-300">DeepTone wordt gemaakt en beheerd door Xerova. / Built and run by Xerova.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Hoe</h3>
-            <p className="text-slate-300">Je tekst gaat naar onze API voor analyse. Dashboard-opslag blijft lokaal in je browser.</p>
+            <h3 className="text-lg font-semibold mb-2">Hoe / How</h3>
+            <p className="text-slate-300">Je tekst gaat naar onze API voor analyse. Dashboard-opslag blijft lokaal in je browser. / Your text goes to our API for analysis. Dashboard storage stays in your browser.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
             <h3 className="text-lg font-semibold mb-2">Data</h3>
-            <p className="text-slate-300">Geen marketingtracers. We loggen je inhoud niet in een publieke feed; gebruik geen gevoelige info.</p>
+            <p className="text-slate-300">Geen marketingtracers. We loggen je inhoud niet in een publieke feed; gebruik geen gevoelige info. / No marketing trackers; we don’t log your content to a public feed. Avoid sensitive data.</p>
           </div>
         </div>
 
