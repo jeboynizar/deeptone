@@ -232,8 +232,25 @@ export default function HomeClient() {
       </section>
 
       {/* FOOTER */}
-      <footer className="pb-12 text-center text-slate-500 text-sm">
-        DeepTone door Xerova — analyseert taal, geen mensen. Blijf voorzichtig met gevoelige data.
+      <footer className="pb-12 px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-300">
+          <div className="space-y-1">
+            <p className="font-semibold text-white">DeepTone</p>
+            <p>Owner: Xerova</p>
+            <p>KVK: 99634546</p>
+            <p>Contact: <a href="mailto:deeptone@xerova.info" className="text-slate-100 underline">deeptone@xerova.info</a></p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-semibold text-white">Data</p>
+            <p>We process text via our API; dashboard items stay in your browser.</p>
+            <p>No marketing trackers; avoid sharing sensitive data.</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-semibold text-white">Status</p>
+            <p>Free to use until 28 February 2026.</p>
+            <p>Built for clarity: advice first, send-ready replies after.</p>
+          </div>
+        </div>
       </footer>
     </main>
   );
