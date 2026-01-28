@@ -22,6 +22,7 @@ type Turn = {
 export default function FlirtClient() {
   const [incoming, setIncoming] = useState("");
   const [answers, setAnswers] = useState<FlirtAnswer[]>([]);
+  const [advice, setAdvice] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -57,6 +58,7 @@ export default function FlirtClient() {
 
     setError("");
     setLoading(true);
+    setAdvice("");
     setAnswers([]);
 
     const nextConversation: Turn[] = [...conversation];
@@ -82,6 +84,7 @@ export default function FlirtClient() {
       setConversation(nextConversation);
       sessionStorage.setItem("deeptone_input", source);
       setIncoming("");
+      setAdvice(typeof data.result.advice === "string" ? data.result.advice : "");
       setAnswers(data.result.answers || []);
     } catch {
       setError("Server error");
@@ -211,6 +214,15 @@ export default function FlirtClient() {
             {answers.length === 0 && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
                 {isEn ? "Paste a message to get multiple replies" : "Plak een bericht om meerdere reacties te krijgen"}
+              </div>
+            )}
+
+            {advice && (
+              <div className="rounded-2xl border border-pink-500/50 bg-pink-500/10 backdrop-blur p-6">
+                <h3 className="text-pink-200 font-bold text-sm uppercase tracking-wider mb-2">
+                  {isEn ? "Advice" : "Advies"}
+                </h3>
+                <p className="text-white leading-relaxed whitespace-pre-line">{advice}</p>
               </div>
             )}
 

@@ -6,16 +6,24 @@ import { useLanguage } from "@/components/LanguageProvider";
 import Link from "next/link";
 
 import { saveToDashboard } from "@/lib/dashboard";
-import type { ToxicityResult } from "@/lib/results";
 
 type Turn = {
   from: "them" | "you";
   text: string;
 };
 
+type ToxicityResultWithAdvice = {
+  advice?: string;
+  toxic_signals: string;
+  hidden_dynamic: string;
+  risk_if_you_ignore: string;
+  best_reply: string;
+  why_this_works: string;
+};
+
 export default function ToxicityClient() {
   const [incoming, setIncoming] = useState("");
-  const [result, setResult] = useState<ToxicityResult | null>(null);
+  const [result, setResult] = useState<ToxicityResultWithAdvice | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -209,6 +217,10 @@ export default function ToxicityClient() {
 
             {result && (
               <>
+                {result.advice && (
+                  <Block title={isEn ? "Advice" : "Advies"}>{result.advice}</Block>
+                )}
+
                 <Block title={isEn ? "🚩 What’s wrong here" : "🚩 Wat hier misgaat"}>{result.toxic_signals}</Block>
 
                 <Block title={isEn ? "🕳 Hidden dynamic" : "🕳 Verborgen dynamiek"}>{result.hidden_dynamic}</Block>

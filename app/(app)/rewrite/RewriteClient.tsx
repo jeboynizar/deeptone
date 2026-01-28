@@ -19,6 +19,7 @@ export default function RewriteClient() {
   const [text, setText] = useState("");
   const [intent, setIntent] = useState("");
   const [answers, setAnswers] = useState<Answer[]>([]);
+  const [advice, setAdvice] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -44,6 +45,7 @@ export default function RewriteClient() {
 
     setError("");
     setLoading(true);
+    setAdvice("");
     setAnswers([]);
 
     try {
@@ -59,6 +61,7 @@ export default function RewriteClient() {
         return;
       }
 
+      setAdvice(typeof data.result.advice === "string" ? data.result.advice : "");
       setAnswers(data.result.answers || []);
 
       // Show feedback prompt on 3e run van de dag
@@ -173,6 +176,15 @@ export default function RewriteClient() {
             {answers.length === 0 && !loading && (
               <div className="h-full flex items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-900/50 backdrop-blur p-6 text-slate-400 text-center">
                 {isEn ? "Fill both fields to get multiple answers" : "Vul beide velden in om meerdere antwoorden te krijgen"}
+              </div>
+            )}
+
+            {advice && (
+              <div className="rounded-2xl border border-purple-500/60 bg-purple-500/10 backdrop-blur p-6">
+                <h3 className="text-purple-200 font-bold text-sm uppercase tracking-wider mb-2">
+                  {isEn ? "Advice" : "Advies"}
+                </h3>
+                <p className="text-white leading-relaxed whitespace-pre-line">{advice}</p>
               </div>
             )}
 
