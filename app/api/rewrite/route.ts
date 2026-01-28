@@ -28,6 +28,7 @@ BELANGRIJK:
 - Sommige antwoorden mogen één korte zin zijn; andere iets langer als dat echt beter werkt
 - Niks mag klinken als AI; menselijk, direct, vloeiend
 - Minstens één antwoord eindigt met een korte, kalme vraag die het gesprek openhoudt (niet needy)
+- Antwoorden zijn stuurklare berichten; geen uitleg over wat er gezegd is, geen "dit is" of parafrases
 
 STIJL (voor alle antwoorden):
 - Natuurlijk, kalm, zelfverzekerd, geen overselling
@@ -75,6 +76,7 @@ IMPORTANT:
 - Some answers can be one short sentence; others a bit longer if that’s clearly better
 - Nothing may sound AI-made; human, fluid, direct
 - At least one answer ends with a short, calm question to keep the thread going (not needy)
+- Replies are send-ready messages; no explaining what was said, no "this is" meta, no paraphrasing
 
 STYLE (for all answers):
 - Natural, calm, confident; no overselling

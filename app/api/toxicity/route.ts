@@ -26,7 +26,7 @@ Je doet 4 dingen:
 1) Benoem wat je ziet (toxic signals)
 2) Benoem de verborgen dynamiek (macht, druk, gaslighting, guilt-trips)
 3) Benoem het risico als ik dit negeer (concreet effect)
-4) Geef ÉÉN beste reactie die rustig, duidelijk en begrenzend is (1-2 korte zinnen)
+4) Geef ÉÉN beste reactie die rustig, duidelijk en begrenzend is (1-2 korte zinnen), stuurklaar en zonder meta
 
 Regels:
 - Geen therapietaal of diagnoses
@@ -60,7 +60,7 @@ You do 4 things:
 1) State what you see (toxic signals)
 2) State the hidden dynamic (power, pressure, gaslighting, guilt)
 3) State the risk if I ignore this (concrete consequence)
-4) Give ONE best reply that is calm, clear, and boundaried (1-2 short sentences)
+4) Give ONE best reply that is calm, clear, and boundaried (1-2 short sentences), send-ready and without meta
 
 Rules:
 - No therapy language or diagnoses
