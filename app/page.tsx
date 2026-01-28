@@ -188,7 +188,7 @@ export default function HomeClient() {
           >
             Analyze text
           </button>
-          <p className="text-slate-500 text-sm">AI-powered. Your text isn‘«÷t stored. No marketing trackers. Owner: Xerova (deeptone@xerova.info).</p>
+          <p className="text-slate-500 text-sm">AI-powered. Your text isn‚Äôt stored. No marketing trackers. Owner: Xerova (deeptone@xerova.info).</p>
         </div>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm text-slate-200">
@@ -205,7 +205,7 @@ export default function HomeClient() {
           className="mt-10 text-4xl text-slate-300 animate-bounce hover:text-white transition"
           aria-label="Scroll to features"
         >
-          ‘ÂÙ
+          ‚Üì
         </button>
       </section>
 
@@ -390,7 +390,7 @@ export default function HomeClient() {
           transition={{ duration: 0.6 }}
           className="text-4xl font-extrabold"
         >
-          Ready to see what‘«÷s really happening?
+          Ready to see what‚Äôs really happening?
         </motion.h2>
 
         <button
@@ -426,7 +426,7 @@ export default function HomeClient() {
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
             <h3 className="text-lg font-semibold mb-2">Data</h3>
-            <p className="text-slate-300">No marketing trackers; we don‘«÷t log your content in a public feed. Avoid sensitive data.</p>
+            <p className="text-slate-300">No marketing trackers; we don‚Äôt log your content in a public feed. Avoid sensitive data.</p>
           </div>
         </div>
       </section>
@@ -445,7 +445,7 @@ export default function HomeClient() {
               className="text-slate-500 hover:text-white text-sm"
               aria-label="Close tour"
             >
-              ‘£Ú
+              ‚úï
             </button>
           </div>
 
@@ -455,7 +455,7 @@ export default function HomeClient() {
                 onClick={() => setTourStep((s) => Math.max(0, s - 1))}
                 className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
               >
-                ‘Â…
+                ‚Üê
               </button>
               <span>
                 Step {tourStep + 1} / {steps.length}
@@ -464,7 +464,7 @@ export default function HomeClient() {
                 onClick={() => setTourStep((s) => Math.min(steps.length - 1, s + 1))}
                 className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
               >
-                ‘Â∆
+                ‚Üí
               </button>
             </div>
 
@@ -512,7 +512,7 @@ export default function HomeClient() {
             <li>Fair use: No harassment, illegal content, or abuse of the service.</li>
             <li>Availability: Service is provided as-is, without guarantees of uptime.</li>
             <li>Liability: We are not liable for decisions you make based on the output.</li>
-            <li>Contact: Xerova ‘«ˆ deeptone@xerova.info. KVK: 99634546.</li>
+            <li>Contact: Xerova ‚Äî deeptone@xerova.info. KVK: 99634546.</li>
           </ul>
         </div>
       </section>
@@ -529,7 +529,7 @@ export default function HomeClient() {
           <div className="space-y-1">
             <p className="font-semibold text-white">Data</p>
             <p>Your text goes through our API; dashboard items stay in your browser.</p>
-            <p>No marketing trackers; don‘«÷t share sensitive data.</p>
+            <p>No marketing trackers; don‚Äôt share sensitive data.</p>
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-white">Status</p>
