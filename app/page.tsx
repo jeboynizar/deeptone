@@ -98,27 +98,26 @@ export default function HomeClient() {
           transition={{ duration: 0.8 }}
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          Dit is DeepTone.
+          DeepTone leest wat woorden <span className="text-blue-400">doen</span>.
         </motion.h1>
 
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.8 }}
-          className="mt-6 text-xl text-slate-400 leading-relaxed"
+          className="mt-6 text-xl text-slate-300 leading-relaxed"
         >
-          DeepTone helpt je begrijpen wat er onder woorden gebeurt.
-          <br />
-          Niet wat iemand zegt — maar wat het <span className="text-white">doet</span>.
+          Plak je chat of bericht. Je krijgt één duidelijke adviesregel en stuurklare antwoorden
+          voor situaties als flirten, grenzen stellen of toon aanpassen.
         </motion.p>
 
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.8 }}
-          className="mt-8 text-slate-500"
+          className="mt-4 text-slate-400"
         >
-          Kies straks een perspectief en zie wat er écht speelt.
+          Eigenaar: Xerova. DeepTone draait zonder marketingpraat, alleen heldere output.
         </motion.p>
 
         {/* SCROLL PIJL */}
@@ -133,6 +132,14 @@ export default function HomeClient() {
 
       {/* FUNCTIES */}
       <section ref={toolsRef} className="px-6 pb-32">
+        <div className="max-w-4xl mx-auto text-center mb-12 space-y-3">
+          <h2 className="text-3xl font-extrabold">Wat krijg je?</h2>
+          <p className="text-slate-300">
+            Eén adviesregel + direct stuurklare antwoorden, per perspectief (analyzer, flirt, rewrite, tone,
+            strategie, timeline, toxicity). Kies een tool en werk vanuit dezelfde input verder.
+          </p>
+        </div>
+
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
           {personas.map((p, i) => (
             <motion.div
@@ -174,7 +181,7 @@ export default function HomeClient() {
       </section>
 
       {/* START ANALYSE */}
-      <section className="pb-40 text-center">
+      <section className="pb-24 text-center">
         <motion.h2
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -193,9 +200,27 @@ export default function HomeClient() {
         </button>
       </section>
 
+      {/* TRUST */}
+      <section className="pb-40 px-6">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
+            <h3 className="text-lg font-semibold mb-2">Wie</h3>
+            <p className="text-slate-300">DeepTone wordt gemaakt en beheerd door Xerova.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
+            <h3 className="text-lg font-semibold mb-2">Hoe</h3>
+            <p className="text-slate-300">Je tekst gaat naar onze API voor analyse. Dashboard-opslag blijft lokaal in je browser.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
+            <h3 className="text-lg font-semibold mb-2">Data</h3>
+            <p className="text-slate-300">Geen marketingtracers. We loggen je inhoud niet in een publieke feed; gebruik geen gevoelige info.</p>
+          </div>
+        </div>
+      </section>
+
       {/* FOOTER */}
       <footer className="pb-12 text-center text-slate-500 text-sm">
-        DeepTone analyseert taal, geen mensen. Alles blijft privé.
+        DeepTone door Xerova — analyseert taal, geen mensen. Blijf voorzichtig met gevoelige data.
       </footer>
     </main>
   );

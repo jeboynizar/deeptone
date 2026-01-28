@@ -30,6 +30,7 @@ Doel:
 Adviesregel (eerst):
 - Eén korte tip hoe te reageren of wat te vermijden
 - Altijd eerst deze adviesregel, daarna de 3 antwoorden
+- Bij begroetingen: antwoord direct terug met dezelfde warmte; bv. "hey babe" → "hey schat, alles goed?"
 
 Stijlen (impliciet, niet uitleggen):
 1) Rustig — normaal, open, veilig
@@ -88,6 +89,7 @@ Goal:
 Advice line (first):
 - One short tip on how to respond or what to avoid
 - Always put this advice line first, then the 3 replies
+- For greetings: answer directly with matching warmth; e.g., "hey babe" → "hey love, how are you?"
 
 Styles (implicit, not explained):
 1) Calm — open, safe, normal
