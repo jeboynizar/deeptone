@@ -5,18 +5,55 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY!,
 });
 
+type FlirtAnswer = {
+  label: string;
+  text: string;
+  when_to_use: string;
+};
+
+type FlirtPayload = {
+  advice: string;
+  answers: FlirtAnswer[];
+};
+
+function normalizeParsed(raw: unknown): FlirtPayload {
+  const fallback: FlirtPayload = { advice: "", answers: [] };
+
+  if (typeof raw !== "object" || raw === null) return fallback;
+  const obj = raw as Record<string, unknown>;
+
+  const advice = typeof obj.advice === "string" ? obj.advice : "";
+
+  const answers = Array.isArray(obj.answers)
+    ? obj.answers
+        .map((a) => {
+          if (typeof a !== "object" || a === null) return null;
+          const item = a as Record<string, unknown>;
+          const label = typeof item.label === "string" ? item.label : "";
+          const text = typeof item.text === "string" ? item.text : "";
+          const when_to_use = typeof item.when_to_use === "string" ? item.when_to_use : "";
+          if (!label && !text && !when_to_use) return null;
+          return { label, text, when_to_use } satisfies FlirtAnswer;
+        })
+        .filter(Boolean) as FlirtAnswer[]
+    : [];
+
+  return { advice, answers };
+}
+
 export async function POST(req: Request) {
   try {
     const { text, language } = await req.json();
+    const trimmed = typeof text === "string" ? text.trim() : "";
     const lang = language === "en" ? "en" : "nl";
 
-    if (typeof text !== "string" || text.trim().length < 3) {
+    if (trimmed.length < 3) {
       return NextResponse.json(
         { ok: false, error: lang === "en" ? "Text is missing or too short" : "Tekst ontbreekt of is te kort" },
         { status: 400 }
       );
     }
-   const systemPromptNl = `
+    const systemPromptNl = `
 Je bent DeepTone FLIRT.
 Je schrijft reacties die iemand ZONDER NADENKEN zou versturen.
 Niet proberen te flirten. Gewoon goed reageren.
@@ -75,7 +112,7 @@ Format:
 `;
 
 
-   const systemPromptEn = `
+    const systemPromptEn = `
 You are DeepTone FLIRT.
 You write replies someone would naturally send without thinking.
 Do not try to flirt. Just respond well.
@@ -143,7 +180,7 @@ Format:
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: lang === "en" ? `THEIR MESSAGE:\n"${text}"` : `HUN BERICHT:\n"${text}"`,
+          content: lang === "en" ? `THEIR MESSAGE:\n"${trimmed}"` : `HUN BERICHT:\n"${trimmed}"`,
         },
       ],
     });
@@ -153,14 +190,11 @@ Format:
       throw new Error("Lege AI response");
     }
 
-    const parsed = JSON.parse(raw);
+    const parsed = normalizeParsed(JSON.parse(raw));
 
     return NextResponse.json({
       ok: true,
-      result: {
-        advice: typeof parsed.advice === "string" ? parsed.advice : "",
-        answers: Array.isArray(parsed.answers) ? parsed.answers : [],
-      },
+      result: parsed,
     });
   } catch (e: any) {
     return NextResponse.json(

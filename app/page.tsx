@@ -66,7 +66,7 @@ export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
-  const [showExample, setShowExample] = useState(false);
+  const [showExample, setShowExample] = useState(true);
 
   function handleDemoRun() {
     setShowExample(true);
@@ -121,7 +121,7 @@ export default function HomeClient() {
           transition={{ duration: 0.8 }}
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          DeepTone leest de bedoeling achter elk bericht.
+          Plak een bericht, zie de verborgen toon, intentie en strategie.
         </motion.h1>
 
         <motion.p
@@ -130,8 +130,7 @@ export default function HomeClient() {
           transition={{ delay: 0.3, duration: 0.8 }}
           className="mt-6 text-xl text-slate-300 leading-relaxed"
         >
-          Plak je chat. Je krijgt één duidelijke adviesregel en stuurklare antwoorden voor flirts, grenzen of toon.
-          DeepTone analyseert de verborgen intentie en emotionele toon in tekst.
+          DeepTone analyseert de verborgen intentie en emotionele toon in tekst. Je krijgt één duidelijke adviesregel en drie stuurklare antwoorden.
         </motion.p>
 
         <motion.p
@@ -150,14 +149,15 @@ export default function HomeClient() {
           >
             Plak tekst en analyseer
           </button>
-          <p className="text-slate-500 text-sm">Eigenaar: Xerova. Geen flauwekul, alleen duidelijke output.</p>
+          <p className="text-slate-500 text-sm">AI-gebaseerd. Tekst wordt niet opgeslagen. Eigenaar: Xerova.</p>
         </div>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm text-slate-200">
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Stap: plak je tekst</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Uitkomst: advies + 3 antwoorden</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Snel: ~5 seconden</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">AI, tekst wordt niet opgeslagen</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">AI; tekst wordt niet opgeslagen</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">We kijken naar waarom, niet alleen wat</span>
         </div>
 
         {/* SCROLL PIJL */}
@@ -271,7 +271,12 @@ export default function HomeClient() {
                   {p.role}
                 </p>
                 <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                  {p.description}
+                  {p.key === "tone" && "Hoe jouw bericht overkomt (toon, warmte, scherpte)."}
+                  {p.key === "toxic" && "Herken schadelijke patronen en krijg één begrenzend antwoord."}
+                  {p.key === "strategie" && "Zie de verborgen intenties en wat de ander probeert te bereiken."}
+                  {p.key === "rewrite" && "Maak je boodschap sterker zonder je intent te verliezen."}
+                  {p.key === "flirt" && "Verhoog aantrekkingskracht met menselijke, stuurklare antwoorden."}
+                  {p.key === "chronolist" && "Zie patronen over tijd en wat er waarschijnlijk volgt."}
                 </p>
               </div>
             </motion.div>
