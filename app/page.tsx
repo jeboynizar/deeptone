@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -65,7 +65,18 @@ export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
+  const redirectTimer = useRef<number | null>(null);
   const [showExample, setShowExample] = useState(true);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState("\u200b");
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimer.current) {
+        clearTimeout(redirectTimer.current);
+      }
+    };
+  }, []);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourDone, setTourDone] = useState(false);
@@ -124,7 +135,20 @@ export default function HomeClient() {
     inputRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
+  function startAnalyzeFlow() {
+    setToastMessage("Zo werkt het: plak je tekst, log in, en we sturen je direct door naar de analyzer.");
+    setToastVisible(true);
+    if (redirectTimer.current) {
+      clearTimeout(redirectTimer.current);
+    }
+    redirectTimer.current = window.setTimeout(() => {
+      setToastVisible(false);
+      router.push("/sign-in?redirect=/analyze");
+    }, 1200);
+  }
+
   return (
+    <>
     <main className="relative min-h-screen text-white overflow-hidden">
       {/* BACKGROUND */}
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-blue-950 via-black to-black" />
@@ -183,7 +207,7 @@ export default function HomeClient() {
 
         <div className="mt-10 flex flex-col items-center gap-3">
           <button
-            onClick={scrollToInput}
+            onClick={startAnalyzeFlow}
             className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
           >
             Analyze text
@@ -394,7 +418,7 @@ export default function HomeClient() {
         </motion.h2>
 
         <button
-          onClick={() => router.push("/analyze")}
+          onClick={startAnalyzeFlow}
           className="mt-10 px-10 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
         >
           Start analysis
@@ -540,5 +564,19 @@ export default function HomeClient() {
         </div>
       </footer>
     </main>
+    {toastVisible && (
+      <div className="fixed inset-x-0 bottom-6 flex justify-center px-4">
+        <div className="max-w-xl w-full rounded-2xl border border-slate-700 bg-black/90 px-4 py-3 text-sm text-slate-100 shadow-2xl">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 text-lg">ℹ️</span>
+            <div>
+              <p className="font-semibold">Bijna klaar</p>
+              <p className="text-slate-200">{toastMessage}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
