@@ -66,7 +66,7 @@ export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
-  const [showExample, setShowExample] = useState(true);
+  const [showExample, setShowExample] = useState(false);
 
   function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -173,30 +173,38 @@ me: ?`}
 
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6 space-y-4">
             <p className="text-sm uppercase tracking-wide text-slate-400">Voorbeeld output</p>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Advies</p>
-              <p className="text-white">Spiegel de warmte, hou het kort, eindig met een lichte check-in.</p>
-            </div>
+            {!showExample ? (
+              <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-6 text-slate-500 text-sm text-center">
+                Klik op "Draai voorbeeld" om het vaste demo-resultaat te zien.
+              </div>
+            ) : (
+              <>
+                <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                  <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Advies</p>
+                  <p className="text-white">Spiegel de warmte, hou het kort, eindig met een lichte check-in.</p>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Toon</p>
-                <p className="text-white">Warm, casual, een tikje speels.</p>
-              </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Strategie</p>
-                <p className="text-white">Interesse spiegelen zonder te veel te geven.</p>
-              </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Intentie</p>
-                <p className="text-white">Vibe aftasten, lichte follow-up uitnodigen.</p>
-              </div>
-            </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Toon</p>
+                    <p className="text-white">Warm, casual, een tikje speels.</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Strategie</p>
+                    <p className="text-white">Interesse spiegelen zonder te veel te geven.</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Intentie</p>
+                    <p className="text-white">Vibe aftasten, lichte follow-up uitnodigen.</p>
+                  </div>
+                </div>
 
-            <div className="rounded-xl border border-blue-600/50 bg-blue-600/10 p-4">
-              <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Stuurklaar antwoord</p>
-              <p className="text-white text-lg">Hey schat, alles goed? Hoe is je dag?</p>
-            </div>
+                <div className="rounded-xl border border-blue-600/50 bg-blue-600/10 p-4">
+                  <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Stuurklaar antwoord</p>
+                  <p className="text-white text-lg">Hey schat, alles goed? Hoe is je dag?</p>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </section>
