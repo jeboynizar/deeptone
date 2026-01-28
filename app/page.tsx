@@ -68,6 +68,18 @@ export default function HomeClient() {
   const inputRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(false);
 
+  function handleDemoRun() {
+    setShowExample(true);
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("deeptone_input", "them: Oké, is goed.\nme: ?");
+      }
+    } catch (e) {
+      // ignore storage issues
+    }
+    router.push("/analyze");
+  }
+
   function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
   }
@@ -119,6 +131,7 @@ export default function HomeClient() {
           className="mt-6 text-xl text-slate-300 leading-relaxed"
         >
           Plak je chat. Je krijgt één duidelijke adviesregel en stuurklare antwoorden voor flirts, grenzen of toon.
+          DeepTone analyseert de verborgen intentie en emotionele toon in tekst.
         </motion.p>
 
         <motion.p
@@ -140,6 +153,13 @@ export default function HomeClient() {
           <p className="text-slate-500 text-sm">Eigenaar: Xerova. Geen flauwekul, alleen duidelijke output.</p>
         </div>
 
+        <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm text-slate-200">
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Stap: plak je tekst</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Uitkomst: advies + 3 antwoorden</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Snel: ~5 seconden</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">AI, tekst wordt niet opgeslagen</span>
+        </div>
+
         {/* SCROLL PIJL */}
         <button
           onClick={scrollToTools}
@@ -158,13 +178,13 @@ export default function HomeClient() {
             <h3 className="text-2xl font-bold mb-4">Plak tekst (of gebruik het voorbeeld)</h3>
             <textarea
               className="w-full h-48 bg-black/40 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-              defaultValue={`them: hey babe
-me: ?`}
+              defaultValue={`them: Oké, is goed.
+              me: ?`}
               readOnly
             />
               <p className="text-slate-500 text-sm mt-3">Echte input stuur je via de tools. Dit voorbeeld laat zien wat je krijgt.</p>
             <button
-              onClick={() => setShowExample(true)}
+              onClick={handleDemoRun}
               className="mt-4 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold"
             >
               Draai voorbeeld
@@ -181,27 +201,27 @@ me: ?`}
               <>
                 <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
                   <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Advies</p>
-                  <p className="text-white">Spiegel de warmte, hou het kort, eindig met een lichte check-in.</p>
+                  <p className="text-white">Vraag kort door en zet de bal bij hen.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
                     <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Toon</p>
-                    <p className="text-white">Warm, casual, een tikje speels.</p>
+                    <p className="text-white">Passief, afstandelijk, ontwijkend.</p>
                   </div>
                   <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
                     <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Strategie</p>
-                    <p className="text-white">Interesse spiegelen zonder te veel te geven.</p>
+                    <p className="text-white">Uitstellen of afkappen zonder zich te committeren.</p>
                   </div>
                   <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
                     <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Intentie</p>
-                    <p className="text-white">Vibe aftasten, lichte follow-up uitnodigen.</p>
+                    <p className="text-white">Afstand houden, geen verantwoordelijkheid pakken.</p>
                   </div>
                 </div>
 
                 <div className="rounded-xl border border-blue-600/50 bg-blue-600/10 p-4">
                   <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Stuurklaar antwoord</p>
-                  <p className="text-white text-lg">Hey schat, alles goed? Hoe is je dag?</p>
+                  <p className="text-white text-lg">Helder. Wat heb je nu concreet van mij nodig?</p>
                 </div>
               </>
             )}
