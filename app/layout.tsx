@@ -13,7 +13,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "DeepTone",
-  description: "Lees wat niet wordt gezegd.",
+  description: "Read what is not being said.",
   metadataBase: new URL("https://deeptone.online"),
 
   icons: {
@@ -35,7 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="nl">
+      <html lang="en">
         <head>
           <link rel="manifest" href="/manifest.json" />
           <meta name="theme-color" content="#020617" />
