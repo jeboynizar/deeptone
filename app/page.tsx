@@ -90,6 +90,11 @@ export default function HomeClient() {
         </div>
       </header>
 
+      {/* FREE PERIOD NOTICE */}
+      <div className="mt-16 w-full bg-emerald-600/15 border-b border-emerald-500/30 text-emerald-100 text-center py-2 px-4">
+        Tot 28 februari 2026 is DeepTone gratis te gebruiken.
+      </div>
+
       {/* INTRO / UITLEG */}
       <section className="pt-44 pb-32 px-6 text-center max-w-3xl mx-auto">
         <motion.h1
@@ -215,6 +220,15 @@ export default function HomeClient() {
             <h3 className="text-lg font-semibold mb-2">Data</h3>
             <p className="text-slate-300">Geen marketingtracers. We loggen je inhoud niet in een publieke feed; gebruik geen gevoelige info.</p>
           </div>
+        </div>
+
+        <div className="max-w-5xl mx-auto mt-6 text-center">
+          <a
+            href="mailto:deeptone@xerova.info"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"
+          >
+            Contact: deeptone@xerova.info
+          </a>
         </div>
       </section>
 
