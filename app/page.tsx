@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 const personas = [
   {
@@ -65,9 +65,15 @@ const personas = [
 export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLDivElement>(null);
+  const [showExample, setShowExample] = useState(true);
 
   function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function scrollToInput() {
+    inputRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
@@ -92,18 +98,18 @@ export default function HomeClient() {
 
       {/* FREE PERIOD NOTICE */}
       <div className="mt-16 w-full bg-emerald-600/15 border-b border-emerald-500/30 text-emerald-100 text-center py-2 px-4">
-        DeepTone is free to use until 28 February 2026.
+        DeepTone is gratis tot en met 28 februari 2026.
       </div>
 
       {/* INTRO / UITLEG */}
-      <section className="pt-44 pb-32 px-6 text-center max-w-3xl mx-auto">
+      <section className="pt-44 pb-20 px-6 text-center max-w-3xl mx-auto">
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          DeepTone reads what words <span className="text-blue-400">do</span>.
+          DeepTone leest de bedoeling achter elk bericht.
         </motion.h1>
 
         <motion.p
@@ -112,7 +118,7 @@ export default function HomeClient() {
           transition={{ delay: 0.3, duration: 0.8 }}
           className="mt-6 text-xl text-slate-300 leading-relaxed"
         >
-          Paste your chat. You get one clear advice line plus send-ready replies for flirting, boundaries, or tone fixes.
+          Plak je chat. Je krijgt één duidelijke adviesregel en stuurklare antwoorden voor flirts, grenzen of toon.
         </motion.p>
 
         <motion.p
@@ -121,26 +127,87 @@ export default function HomeClient() {
           transition={{ delay: 0.5, duration: 0.8 }}
           className="mt-4 text-slate-400"
         >
-          Owner: Xerova. No fluff, just clear output.
+          We tonen emotionele toon, psychologische strategie en wat de ander probeert te bereiken.
         </motion.p>
+
+        <div className="mt-10 flex flex-col items-center gap-3">
+          <button
+            onClick={scrollToInput}
+            className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
+          >
+            Plak tekst en analyseer
+          </button>
+          <p className="text-slate-500 text-sm">Eigenaar: Xerova. Geen flauwekul, alleen duidelijke output.</p>
+        </div>
 
         {/* SCROLL PIJL */}
         <button
           onClick={scrollToTools}
-          className="mt-16 text-3xl text-slate-500 animate-bounce hover:text-white transition"
+          className="mt-10 text-3xl text-slate-500 animate-bounce hover:text-white transition"
           aria-label="Scroll naar functies"
         >
           ↓
         </button>
       </section>
 
+      {/* DEMO INPUT + SAMPLE */}
+      <section ref={inputRef} className="px-6 pb-24">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
+            <p className="text-sm uppercase tracking-wide text-slate-400 mb-2">Demo</p>
+            <h3 className="text-2xl font-bold mb-4">Plak tekst (of gebruik het voorbeeld)</h3>
+            <textarea
+              className="w-full h-48 bg-black/40 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              defaultValue={`them: hey babe
+me: ?`}
+              readOnly
+            />
+              <p className="text-slate-500 text-sm mt-3">Echte input stuur je via de tools. Dit voorbeeld laat zien wat je krijgt.</p>
+            <button
+              onClick={() => setShowExample(true)}
+              className="mt-4 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold"
+            >
+              Draai voorbeeld
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6 space-y-4">
+            <p className="text-sm uppercase tracking-wide text-slate-400">Voorbeeld output</p>
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Advies</p>
+              <p className="text-white">Spiegel de warmte, hou het kort, eindig met een lichte check-in.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Toon</p>
+                <p className="text-white">Warm, casual, een tikje speels.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Strategie</p>
+                <p className="text-white">Interesse spiegelen zonder te veel te geven.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+                <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Intentie</p>
+                <p className="text-white">Vibe aftasten, lichte follow-up uitnodigen.</p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-blue-600/50 bg-blue-600/10 p-4">
+              <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Stuurklaar antwoord</p>
+              <p className="text-white text-lg">Hey schat, alles goed? Hoe is je dag?</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FUNCTIES */}
       <section ref={toolsRef} className="px-6 pb-32">
         <div className="max-w-4xl mx-auto text-center mb-12 space-y-3">
-          <h2 className="text-3xl font-extrabold">What you get</h2>
+          <h2 className="text-3xl font-extrabold">Wat je krijgt</h2>
           <p className="text-slate-300">
-            One advice line plus send-ready replies, per perspective (analyzer, flirt, rewrite, tone,
-            strategie, timeline, toxicity). Pick a tool and continue with the same input.
+            Eén adviesregel en stuurklare antwoorden per perspectief (analyze, flirt, rewrite, tone,
+            strategie, timeline, toxicity). Kies een tool en ga verder met dezelfde input.
           </p>
         </div>
 
@@ -193,7 +260,7 @@ export default function HomeClient() {
           transition={{ duration: 0.6 }}
           className="text-4xl font-extrabold"
         >
-          Ready to see what’s really happening?
+          Klaar om te zien wat er écht gebeurt?
         </motion.h2>
 
         <button
@@ -204,31 +271,35 @@ export default function HomeClient() {
         </button>
       </section>
 
+      {/* USE CASES */}
+      <section className="pb-16 px-6">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-slate-950 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-lg font-semibold text-white">Works for:</p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Dating & vibe checks</span>
+            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Lastige werkchats</span>
+            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Conflicten & grenzen</span>
+          </div>
+        </div>
+      </section>
+
       {/* TRUST */}
       <section className="pb-40 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Who</h3>
-            <p className="text-slate-300">Built and run by Xerova.</p>
+            <h3 className="text-lg font-semibold mb-2">Wie</h3>
+            <p className="text-slate-300">Gebouwd en beheerd door Xerova.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">How</h3>
-            <p className="text-slate-300">Your text goes to our API for analysis. Dashboard storage stays in your browser.</p>
+            <h3 className="text-lg font-semibold mb-2">Hoe</h3>
+            <p className="text-slate-300">Je tekst gaat naar onze API voor analyse. Dashboard-opslag blijft in je browser.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
             <h3 className="text-lg font-semibold mb-2">Data</h3>
-            <p className="text-slate-300">No marketing trackers; we don’t log your content to a public feed. Avoid sensitive data.</p>
+            <p className="text-slate-300">Geen marketingtrackers; we loggen je inhoud niet in een publieke feed. Vermijd gevoelige data.</p>
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto mt-6 text-center">
-          <a
-            href="mailto:deeptone@xerova.info"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200 hover:border-slate-500"
-          >
-            Contact: deeptone@xerova.info
-          </a>
-        </div>
       </section>
 
       {/* FOOTER */}
@@ -242,13 +313,13 @@ export default function HomeClient() {
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-white">Data</p>
-            <p>We process text via our API; dashboard items stay in your browser.</p>
-            <p>No marketing trackers; avoid sharing sensitive data.</p>
+            <p>Tekst gaat via onze API; dashboard-items blijven in je browser.</p>
+            <p>Geen marketingtrackers; deel geen gevoelige data.</p>
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-white">Status</p>
-            <p>Free to use until 28 February 2026.</p>
-            <p>Built for clarity: advice first, send-ready replies after.</p>
+            <p>Gratis tot en met 28 februari 2026.</p>
+            <p>Gemaakt voor duidelijkheid: advies eerst, stuurklaar antwoord erna.</p>
           </div>
         </div>
       </footer>
