@@ -65,6 +65,7 @@ export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
+  const howRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(true);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
@@ -125,10 +126,7 @@ export default function HomeClient() {
   }
 
   function startAnalyzeFlow() {
-    if (typeof window !== "undefined") {
-      window.alert("How it works: 1) Plak je tekst. 2) Log in. 3) We sturen je direct door naar de analyzer.");
-    }
-    router.push("/sign-in?redirect=/analyze");
+    howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -204,29 +202,6 @@ export default function HomeClient() {
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Speed: ~5 seconds</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">No storage. No trackers.</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">We look at why, not just what</span>
-        </div>
-
-        {/* HOW IT WORKS */}
-        <div className="mt-10 text-left">
-          <p className="text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">How it works</p>
-          <h2 className="text-2xl md:text-3xl font-bold text-white mt-2">In drie korte stappen</h2>
-        </div>
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 1</p>
-            <p className="text-lg font-semibold text-white">Plak je tekst</p>
-            <p className="text-sm text-slate-300">We gebruiken het alleen voor deze analyse; niets wordt opgeslagen.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 2</p>
-            <p className="text-lg font-semibold text-white">Log in</p>
-            <p className="text-sm text-slate-300">Na klikken sturen we je naar login en meteen door naar de analyzer.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
-            <p className="text-xs uppercase tracking-wide text-slate-400">Stap 3</p>
-            <p className="text-lg font-semibold text-white">Krijg advies + 3 replies</p>
-            <p className="text-sm text-slate-300">Hoofdanalyse, concrete replieken en risicosignalen binnen enkele seconden.</p>
-          </div>
         </div>
 
         {/* SCROLL PIJL */}
@@ -431,104 +406,68 @@ export default function HomeClient() {
         </button>
       </section>
 
-      {/* USE CASES */}
-      <section className="pb-16 px-6">
-        <div className="max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-slate-950 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-lg font-semibold text-white">Works for:</p>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Dating & vibe checks</span>
-            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Tough work chats</span>
-            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Conflicts & boundaries</span>
-          </div>
-        </div>
-      </section>
-
-      {/* TRUST */}
-      <section className="pb-40 px-6">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Who</h3>
-            <p className="text-slate-300">Built and operated by Xerova.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">How</h3>
-            <p className="text-slate-300">Your text goes to our API for analysis. Dashboard items stay in your browser.</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Data</h3>
-            <p className="text-slate-300">No marketing trackers; we don’t log your content in a public feed. Avoid sensitive data.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* GUIDED TOUR OVERLAY (shows once when triggered) */}
-      {tourOpen && !tourDone && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[360px] rounded-2xl border border-slate-800 bg-black/90 backdrop-blur p-4 shadow-2xl">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Quick tour</p>
-              <h4 className="text-lg font-semibold text-white">{steps[tourStep].title}</h4>
-              <p className="text-sm text-slate-300 mt-1">{steps[tourStep].body}</p>
-            </div>
+      {/* HOW IT WORKS - SCROLL TARGET */}
+      <section ref={howRef} className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-2xl border border-slate-800 bg-slate-950 p-6">
+          <div className="lg:col-span-1 space-y-3">
+            <p className="text-sm uppercase tracking-wide text-slate-400">How it works</p>
+            <h3 className="text-2xl font-bold text-white">Start in 10 seconds</h3>
+            <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
             <button
-              onClick={() => setTourOpen(false)}
-              className="text-slate-500 hover:text-white text-sm"
-              aria-label="Close tour"
+              onClick={() => router.push("/sign-in?redirect=/analyze")}
+              className="px-5 py-3 rounded-xl bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
             >
-              ✕
+              Ready? Go to analyzer
             </button>
           </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-400 text-xs">
-              <button
-                onClick={() => setTourStep((s) => Math.max(0, s - 1))}
-                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
-              >
-                ←
-              </button>
-              <span>
-                Step {tourStep + 1} / {steps.length}
-              </span>
-              <button
-                onClick={() => setTourStep((s) => Math.min(steps.length - 1, s + 1))}
-                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
-              >
-                →
-              </button>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">1. Paste text</p>
+              <p className="text-white">them: Okay, sure. <span className="text-slate-500">/</span> me: ?</p>
             </div>
-
-            <div className="flex items-center gap-2">
-              {steps[tourStep].action && (
-                <button
-                  onClick={steps[tourStep].action}
-                  className="px-3 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-500"
-                >
-                  {steps[tourStep].actionLabel}
-                </button>
-              )}
-              {atLastStep && (
-                <button
-                  onClick={() => {
-                    setTourDone(true);
-                    setTourOpen(false);
-                    try {
-                      if (typeof window !== "undefined") {
-                        sessionStorage.setItem("deeptone_tour_done", "1");
-                      }
-                    } catch (e) {
-                      // ignore
-                    }
-                  }}
-                  className="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-500"
-                >
-                  Finish tour
-                </button>
-              )}
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">2. DeepTone analyzes</p>
+              <p className="text-white">Tone: passive, avoiding. Intent: keeping distance.</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">3. You get guidance</p>
+              <p className="text-white">Main insight + ready-to-send replies and risks.</p>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Why it matters</p>
+              <p className="text-white">We surface intent so you know why the other side says what they say.</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Privacy</p>
+              <p className="text-white">We don’t store your pasted text. Dashboard items stay in your browser.</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Speed</p>
+              <p className="text-white">~5 seconds to get a main insight and three replies.</p>
             </div>
           </div>
         </div>
-      )}
+
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <p className="text-slate-200 text-lg font-semibold">You’re ready</p>
+          <p className="text-slate-400 text-sm">Click below to open the analyzer and paste your text.</p>
+          <button
+            onClick={() => router.push("/sign-in?redirect=/analyze")}
+            className="px-5 py-3 rounded-full border border-slate-700 bg-slate-900 text-white hover:border-slate-500 transition"
+          >
+            Open analyzer
+          </button>
+          <button
+            onClick={() => router.push("/analyze")}
+            className="text-3xl text-slate-400 hover:text-white animate-bounce"
+            aria-label="Go to analyzer"
+          >
+            ↓
+          </button>
+        </div>
+      </section>
 
       {/* TERMS */}
       <section className="pb-20 px-6">
