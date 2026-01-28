@@ -43,76 +43,16 @@ function normalizeParsed(raw: unknown): FlirtPayload {
 
 export async function POST(req: Request) {
   try {
-    const { text, language } = await req.json();
+    const { text } = await req.json();
     const trimmed = typeof text === "string" ? text.trim() : "";
-    const lang = language === "en" ? "en" : "nl";
 
     if (trimmed.length < 3) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text is missing or too short" : "Tekst ontbreekt of is te kort" },
+        { ok: false, error: "Text is missing or too short" },
         { status: 400 }
       );
     }
-    const systemPromptNl = `
-Je bent DeepTone FLIRT.
-Je schrijft reacties die iemand ZONDER NADENKEN zou versturen.
-Niet proberen te flirten. Gewoon goed reageren.
-
-Doel:
-- Natuurlijk
-- Rustig zelfvertrouwen
-- Licht speels, maar nooit overdreven
-- Geen indruk maken, geen toneel
-
-Adviesregel (eerst):
-- Eén korte tip hoe te reageren of wat te vermijden
-- Altijd eerst deze adviesregel, daarna de 3 antwoorden
-- Bij begroetingen: antwoord direct terug met dezelfde warmte; bv. "hey babe" → "hey schat, alles goed?"
-
-Stijlen (impliciet, niet uitleggen):
-1) Rustig — normaal, open, veilig
-2) Zelfverzekerd — kort, duidelijk, relaxed
-3) Speels — lichte spanning, niet pushy
-
-Taalregels:
-- Normaal Nederlands (WhatsApp-stijl)
-- Geen emojis
-- Geen uitleg of meta
-- Geen "schat", geen macho-taal
-- Max 1–2 korte zinnen per antwoord
-- Mag eindigen met een korte, losse vraag (optioneel)
-- Antwoorden moeten voelen alsof je ze direct zou sturen
-
-Output:
-- Alleen geldige JSON
-- Geen extra tekst
-- Volg orde: eerst "advice", daarna de 3 antwoorden
-
-Format:
-{
-  "advice": "korte tip",
-  "answers": [
-    {
-      "label": "Rustig",
-      "text": "Antwoord",
-      "when_to_use": "Wanneer dit past"
-    },
-    {
-      "label": "Zelfverzekerd",
-      "text": "Antwoord",
-      "when_to_use": "Wanneer dit past"
-    },
-    {
-      "label": "Speels",
-      "text": "Antwoord",
-      "when_to_use": "Wanneer dit past"
-    }
-  ]
-}
-`;
-
-
-    const systemPromptEn = `
+    const systemPrompt = `
 You are DeepTone FLIRT.
 You write replies someone would naturally send without thinking.
 Do not try to flirt. Just respond well.
@@ -170,8 +110,6 @@ Format:
 }
 `;
 
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
-
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.9,
@@ -180,7 +118,7 @@ Format:
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: lang === "en" ? `THEIR MESSAGE:\n"${trimmed}"` : `HUN BERICHT:\n"${trimmed}"`,
+          content: `THEIR MESSAGE:\n"${trimmed}"`,
         },
       ],
     });
