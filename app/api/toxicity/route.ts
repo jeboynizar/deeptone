@@ -27,11 +27,12 @@ Doel:
 - Duidelijkheid
 - Zelfrespect
 
-Je doet precies 4 dingen:
-1) Benoem het probleem (toxic_signals)
-2) Benoem de verborgen dynamiek
-3) Benoem het risico als ik dit negeer
-4) Geef ÉÉN beste reactie die rustig en begrenzend is
+Je doet precies 4 dingen + 1 advies:
+1) Korte adviesregel voor mij (wat doen/vermijden)
+2) Benoem het probleem (toxic_signals)
+3) Benoem de verborgen dynamiek
+4) Benoem het risico als ik dit negeer
+5) Geef ÉÉN beste reactie die rustig en begrenzend is
 
 Regels:
 - Geen therapietaal
@@ -50,6 +51,7 @@ Output:
 
 Format:
 {
+  "advice": "Korte tip voor mij",
   "toxic_signals": "Wat hier misgaat",
   "hidden_dynamic": "Wat diegene probeert",
   "risk_if_you_ignore": "Wat dit kost als je niets doet",
@@ -68,11 +70,12 @@ Goal:
 - Stability
 - Self-respect
 
-You do exactly 4 things:
-1) State the problem
-2) State the hidden dynamic
-3) State the risk if ignored
-4) Give ONE best reply that is calm and firm
+You do exactly 4 things plus 1 advice line:
+1) One short advice line for me (what to do/avoid)
+2) State the problem
+3) State the hidden dynamic
+4) State the risk if ignored
+5) Give ONE best reply that is calm and firm
 
 Rules:
 - No therapy language
@@ -91,6 +94,7 @@ Output:
 
 Format:
 {
+  "advice": "One short tip for me",
   "toxic_signals": "What’s wrong",
   "hidden_dynamic": "What they are doing",
   "risk_if_you_ignore": "What it costs if ignored",
@@ -122,6 +126,7 @@ Format:
     return NextResponse.json({
       ok: true,
       result: {
+        advice: parsed.advice || "",
         toxic_signals: parsed.toxic_signals || "",
         hidden_dynamic: parsed.hidden_dynamic || "",
         risk_if_you_ignore: parsed.risk_if_you_ignore || "",

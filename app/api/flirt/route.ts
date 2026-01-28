@@ -27,6 +27,9 @@ Doel:
 - Licht speels, maar nooit overdreven
 - Geen indruk maken, geen toneel
 
+Adviesregel (eerst):
+- Eén korte tip hoe te reageren of wat te vermijden
+
 Stijlen (impliciet, niet uitleggen):
 1) Rustig — normaal, open, veilig
 2) Zelfverzekerd — kort, duidelijk, relaxed
@@ -47,6 +50,7 @@ Output:
 
 Format:
 {
+  "advice": "korte tip",
   "answers": [
     {
       "label": "Rustig",
@@ -79,6 +83,9 @@ Goal:
 - Light playfulness, never forced
 - No performing, no showing off
 
+Advice line (first):
+- One short tip on how to respond or what to avoid
+
 Styles (implicit, not explained):
 1) Calm — open, safe, normal
 2) Confident — short, clear, relaxed
@@ -99,6 +106,7 @@ Output:
 
 Format:
 {
+  "advice": "short tip",
   "answers": [
     {
       "label": "Calm",
@@ -144,6 +152,7 @@ Format:
     return NextResponse.json({
       ok: true,
       result: {
+        advice: typeof parsed.advice === "string" ? parsed.advice : "",
         answers: Array.isArray(parsed.answers) ? parsed.answers : [],
       },
     });
