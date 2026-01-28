@@ -9,8 +9,7 @@ const personas = [
     key: "tone",
     title: "TONE",
     role: "The Mirror",
-    description:
-      "Do you sound truly confident—or like you're trying too hard?",
+    description: "How a message comes across (tone, warmth, sharpness).",
     href: "/tone",
     image: "/personas/tone.png",
     accent: "text-violet-400",
@@ -19,7 +18,7 @@ const personas = [
     key: "toxic",
     title: "TOXICITY",
     role: "The Guard",
-    description: "Spots harmful patterns before they hit.",
+    description: "Spot harmful or manipulative patterns early.",
     href: "/toxicity",
     image: "/personas/toxic.png",
     accent: "text-red-400",
@@ -28,7 +27,7 @@ const personas = [
     key: "strategie",
     title: "STRATEGIE",
     role: "The Strategist",
-    description: "Reads power shifts and hidden plays.",
+    description: "See hidden intent and what the other side wants.",
     href: "/strategie",
     image: "/personas/strategie.png",
     accent: "text-emerald-400",
@@ -37,7 +36,7 @@ const personas = [
     key: "rewrite",
     title: "REWRITE",
     role: "The Refiner",
-    description: "Sharpens language without losing intent.",
+    description: "Improve your wording without losing intent.",
     href: "/rewrite",
     image: "/personas/rewrite.png",
     accent: "text-blue-400",
@@ -46,7 +45,7 @@ const personas = [
     key: "flirt",
     title: "FLIRT",
     role: "The Playful Mirror",
-    description: "Shows how you truly come across.",
+    description: "Make attraction clearer with human replies.",
     href: "/flirt",
     image: "/personas/flirt.png",
     accent: "text-pink-400",
@@ -55,7 +54,7 @@ const personas = [
     key: "chronolist",
     title: "TIMELINE",
     role: "The Chronist",
-    description: "Maps patterns over time.",
+    description: "See patterns over time and what likely comes next.",
     href: "/timeline",
     image: "/personas/chronolist.png",
     accent: "text-slate-200",
@@ -72,7 +71,7 @@ export default function HomeClient() {
     setShowExample(true);
     try {
       if (typeof window !== "undefined") {
-        sessionStorage.setItem("deeptone_input", "them: Oké, is goed.\nme: ?");
+        sessionStorage.setItem("deeptone_input", "them: Okay, sure.\nme: ?");
       }
     } catch (e) {
       // ignore storage issues
@@ -121,7 +120,7 @@ export default function HomeClient() {
           transition={{ duration: 0.8 }}
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          Paste a message, see the hidden tone, intent, and strategy.
+          Paste a message and uncover the hidden tone, intent, and strategy.
         </motion.h1>
 
         <motion.p
@@ -130,7 +129,7 @@ export default function HomeClient() {
           transition={{ delay: 0.3, duration: 0.8 }}
           className="mt-6 text-xl text-slate-300 leading-relaxed"
         >
-          DeepTone analyzes hidden intent and emotional tone. You get one clear line of advice and three ready-to-send replies.
+          One action: paste your text. One output: advice plus three ready-to-send replies.
         </motion.p>
 
         <motion.p
@@ -147,7 +146,7 @@ export default function HomeClient() {
             onClick={scrollToInput}
             className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
           >
-            Step 1: paste your text
+            Analyze text
           </button>
           <p className="text-slate-500 text-sm">AI-powered. Your text isn’t stored. No marketing trackers. Owner: Xerova (deeptone@xerova.info).</p>
         </div>
@@ -155,8 +154,8 @@ export default function HomeClient() {
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm text-slate-200">
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Step: paste your text</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Output: advice + 3 replies</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Fast: ~5 seconds</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">AI only; we don’t store your text</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Speed: ~5 seconds</span>
+          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">No storage. No trackers.</span>
           <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">We look at why, not just what</span>
         </div>
 
@@ -170,13 +169,30 @@ export default function HomeClient() {
         </button>
       </section>
 
+      {/* EXAMPLE SNAPSHOT */}
+      <section className="px-6 pb-8">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
+            <p className="text-xs uppercase text-slate-400 font-semibold mb-2">Example input</p>
+            <p className="text-white text-lg">“Is good.”</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
+            <p className="text-xs uppercase text-slate-400 font-semibold">Example output</p>
+            <p className="text-white"><span className="text-slate-400">Tone:</span> distant</p>
+            <p className="text-white"><span className="text-slate-400">Emotion:</span> low engagement</p>
+            <p className="text-white"><span className="text-slate-400">Strategy:</span> avoiding conflict</p>
+            <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
+          </div>
+        </div>
+      </section>
+
       {/* ZO WERKT HET */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-2xl border border-slate-800 bg-slate-950 p-6">
           <div className="lg:col-span-1 space-y-3">
             <p className="text-sm uppercase tracking-wide text-slate-400">How it works</p>
             <h3 className="text-2xl font-bold text-white">Start in 10 seconds</h3>
-            <p className="text-slate-300">Paste one message, DeepTone analyzes tone and intent, you get advice plus 3 ready replies.</p>
+            <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
             <button
               onClick={scrollToInput}
               className="px-5 py-3 rounded-xl bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
@@ -194,8 +210,8 @@ export default function HomeClient() {
               <p className="text-white">Tone: passive, avoiding. Intent: keeping distance.</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">3. You get</p>
-              <p className="text-white">Advice: "Ask a short follow-up." Reply: "Got it. What do you need from me now?"</p>
+              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">3. You see</p>
+              <p className="text-white">Tone, intent, and strategy, plus replies to send.</p>
             </div>
           </div>
           <div className="space-y-3">
@@ -205,7 +221,7 @@ export default function HomeClient() {
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
               <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Privacy</p>
-              <p className="text-white">We don’t store your text; no marketing trackers. Questions? deeptone@xerova.info.</p>
+              <p className="text-white">Text is not stored. DeepTone uses AI to analyze communication. Contact: deeptone@xerova.info.</p>
             </div>
           </div>
         </div>
@@ -312,11 +328,11 @@ export default function HomeClient() {
                   {p.role}
                 </p>
                 <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-                  {p.key === "tone" && "Hoe jouw bericht overkomt (toon, warmte, scherpte)."}
-                  {p.key === "toxic" && "Spot harmful patterns and get one firm boundary reply."}
-                  {p.key === "strategie" && "See hidden intent and what the other side is trying to achieve."}
-                  {p.key === "rewrite" && "Strengthen your message without losing intent."}
-                  {p.key === "flirt" && "Increase attraction with human, ready-to-send replies."}
+                  {p.key === "tone" && "How a message comes across (tone, warmth, sharpness)."}
+                  {p.key === "toxic" && "Spot harmful or manipulative patterns early."}
+                  {p.key === "strategie" && "See hidden intent and what the other side wants."}
+                  {p.key === "rewrite" && "Improve your wording without losing intent."}
+                  {p.key === "flirt" && "Make attraction clearer with human replies."}
                   {p.key === "chronolist" && "See patterns over time and what likely comes next."}
                 </p>
               </div>
@@ -351,8 +367,8 @@ export default function HomeClient() {
           <p className="text-lg font-semibold text-white">Works for:</p>
           <div className="flex flex-wrap gap-3 text-sm">
             <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Dating & vibe checks</span>
-            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Lastige werkchats</span>
-            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Conflicten & grenzen</span>
+            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Tough work chats</span>
+            <span className="px-4 py-2 rounded-full border border-slate-700 bg-slate-900 text-slate-200">Conflicts & boundaries</span>
           </div>
         </div>
       </section>
@@ -361,11 +377,11 @@ export default function HomeClient() {
       <section className="pb-40 px-6">
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Wie</h3>
+            <h3 className="text-lg font-semibold mb-2">Who</h3>
             <p className="text-slate-300">Built and operated by Xerova.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <h3 className="text-lg font-semibold mb-2">Hoe</h3>
+            <h3 className="text-lg font-semibold mb-2">How</h3>
             <p className="text-slate-300">Your text goes to our API for analysis. Dashboard items stay in your browser.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
