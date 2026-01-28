@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 const personas = [
   {
@@ -67,8 +67,8 @@ export default function HomeClient() {
   const inputRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(true);
   const [tourStep, setTourStep] = useState(0);
-  const [tourCompleted, setTourCompleted] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [tourCompleted, setTourCompleted] = useState(true);
+  const [termsAccepted, setTermsAccepted] = useState(true);
 
   function handleDemoRun() {
     setShowExample(true);
@@ -80,26 +80,6 @@ export default function HomeClient() {
       // ignore storage issues
     }
     router.push("/analyze");
-  }
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const done = sessionStorage.getItem("deeptone_tour_done") === "1";
-    if (done) {
-      setTourCompleted(true);
-      setTermsAccepted(true);
-    }
-  }, []);
-
-  function completeTour() {
-    setTourCompleted(true);
-    try {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("deeptone_tour_done", "1");
-      }
-    } catch (e) {
-      // ignore storage issues
-    }
   }
 
   const steps = [
@@ -129,7 +109,7 @@ export default function HomeClient() {
   ];
 
   const atLastStep = tourStep === steps.length - 1;
-  const loginLocked = !tourCompleted;
+  const loginLocked = false;
 
   function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -168,6 +148,7 @@ export default function HomeClient() {
 
       {/* INTRO / UITLEG */}
       <section className="pt-44 pb-20 px-6 text-center max-w-3xl mx-auto">
+        <p className="text-sm uppercase tracking-[0.3em] text-slate-400 mb-3">DeepTone</p>
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -443,87 +424,24 @@ export default function HomeClient() {
             <p className="text-slate-300">No marketing trackers; we don’t log your content in a public feed. Avoid sensitive data.</p>
           </div>
         </div>
-
       </section>
 
-      {/* GUIDED TOUR */}
-      {!tourCompleted && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-[360px] rounded-2xl border border-slate-800 bg-black/90 backdrop-blur p-4 shadow-2xl">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-400">Guided steps</p>
-              <h4 className="text-lg font-semibold text-white">{steps[tourStep].title}</h4>
-              <p className="text-sm text-slate-300 mt-1">{steps[tourStep].body}</p>
-              {steps[tourStep].requiresTerms && (
-                <label className="mt-3 flex items-center gap-2 text-sm text-slate-200">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                  />
-                  I agree to the terms and conditions.
-                </label>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {steps[tourStep].action && (
-                <button
-                  onClick={steps[tourStep].action}
-                  className="px-2 py-1 rounded-lg bg-blue-600 text-white text-xs hover:bg-blue-500"
-                >
-                  Go
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-400 text-xs">
-              <button
-                onClick={() => setTourStep((s) => Math.max(0, s - 1))}
-                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
-              >
-                ←
-              </button>
-              <span>
-                Step {tourStep + 1} / {steps.length}
-              </span>
-              <button
-                onClick={() => {
-                  if (atLastStep) return;
-                  setTourStep((s) => Math.min(steps.length - 1, s + 1));
-                }}
-                className="px-2 py-1 rounded-lg border border-slate-700 hover:border-slate-500"
-              >
-                →
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {!atLastStep && (
-                <button
-                  onClick={() => setTourStep((s) => Math.min(steps.length - 1, s + 1))}
-                  className="px-3 py-2 rounded-lg bg-slate-800 text-white text-sm hover:bg-slate-700"
-                >
-                  Next
-                </button>
-              )}
-              {atLastStep && (
-                <button
-                  disabled={!termsAccepted}
-                  onClick={() => termsAccepted && completeTour()}
-                  className={`px-3 py-2 rounded-lg text-sm ${
-                    termsAccepted ? "bg-emerald-600 hover:bg-emerald-500 text-white" : "bg-slate-800 text-slate-500 cursor-not-allowed"
-                  }`}
-                >
-                  Accept & finish
-                </button>
-              )}
-            </div>
-          </div>
+      {/* TERMS */}
+      <section className="pb-20 px-6">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-slate-800 bg-slate-950 p-6 space-y-3">
+          <h3 className="text-xl font-bold text-white">Terms & Conditions (summary)</h3>
+          <p className="text-sm text-slate-300">By using DeepTone you agree to these basics. For sensitive situations, use judgment and do not submit confidential data.</p>
+          <ul className="list-disc list-inside space-y-1 text-slate-200 text-sm">
+            <li>Purpose: DeepTone analyzes text to surface tone, intent, and suggested replies.</li>
+            <li>Privacy: We do not store your pasted text; dashboard data stays in your browser. Avoid submitting personal or sensitive data.</li>
+            <li>AI use: Outputs are AI-generated and may be imperfect; you remain responsible for how you use them.</li>
+            <li>Fair use: No harassment, illegal content, or abuse of the service.</li>
+            <li>Availability: Service is provided as-is, without guarantees of uptime.</li>
+            <li>Liability: We are not liable for decisions you make based on the output.</li>
+            <li>Contact: Xerova — deeptone@xerova.info. KVK: 99634546.</li>
+          </ul>
         </div>
-      )}
+      </section>
 
       {/* FOOTER */}
       <footer className="pb-12 px-6">
