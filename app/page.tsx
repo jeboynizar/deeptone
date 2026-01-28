@@ -207,7 +207,11 @@ export default function HomeClient() {
         </div>
 
         {/* HOW IT WORKS */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+        <div className="mt-10 text-left">
+          <p className="text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">How it works</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-white mt-2">In drie korte stappen</h2>
+        </div>
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
             <p className="text-xs uppercase tracking-wide text-slate-400">Stap 1</p>
             <p className="text-lg font-semibold text-white">Plak je tekst</p>
