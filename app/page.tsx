@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 
@@ -96,14 +97,14 @@ export default function HomeClient() {
           <span className="font-bold text-lg">
             Deep<span className="text-blue-500">Tone</span>
           </span>
-          <button
-            onClick={() => !loginLocked && router.push("/sign-in")}
+          <Link
+            href="/sign-in"
             className={`text-sm text-slate-300 hover:text-white ${loginLocked ? "opacity-50 cursor-not-allowed" : ""}`}
             aria-disabled={loginLocked}
-            title={loginLocked ? "Complete the steps to unlock sign-in" : undefined}
+            aria-label="Log in"
           >
             Log in
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -114,7 +115,7 @@ export default function HomeClient() {
 
       {/* INTRO / UITLEG */}
       <section className="pt-44 pb-20 px-6 text-center max-w-3xl mx-auto">
-        <p className="text-base md:text-lg uppercase tracking-[0.28em] text-slate-200 font-semibold mb-4">DeepTone</p>
+        <p className="text-base md:text-lg uppercase tracking-[0.28em] text-slate-200 font-semibold mb-7">DeepTone</p>
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -347,12 +348,12 @@ export default function HomeClient() {
           <h3 className="text-3xl font-bold text-white">Open the analyzer and paste your text</h3>
           <p className="text-slate-300">After login we drop you straight into the analyzer so you stay in flow.</p>
           <div className="flex flex-col items-center gap-3">
-            <button
-              onClick={() => router.push("/sign-in?redirect=/analyze")}
+            <Link
+              href="/sign-in?redirect=/analyze"
               className="px-6 py-3 rounded-full bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
             >
               Go to analyzer
-            </button>
+            </Link>
           </div>
         </div>
       </section>
