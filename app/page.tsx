@@ -298,6 +298,14 @@ export default function HomeClient() {
             <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
           </div>
         </div>
+        <div className="mt-6 flex justify-center">
+          <Link
+            href="/sign-in?redirect=/analyze"
+            className="px-6 py-3 rounded-full bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
+          >
+            Start in de analyzer
+          </Link>
+        </div>
       </section>
 
       {/* READY */}
