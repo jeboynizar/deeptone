@@ -145,7 +145,7 @@ export default function HomeClient() {
         <div className="mt-10 flex flex-col items-center gap-3">
           <button
             onClick={startAnalyzeFlow}
-            className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
+            className="px-8 py-3 rounded-full bg-white text-black font-semibold text-lg hover:bg-slate-200 transition"
           >
             Analyze text
           </button>
@@ -168,23 +168,6 @@ export default function HomeClient() {
         >
           ↓
         </button>
-      </section>
-
-      {/* EXAMPLE SNAPSHOT */}
-      <section className="px-6 pb-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
-            <p className="text-xs uppercase text-slate-400 font-semibold mb-2">Example input</p>
-            <p className="text-white text-lg">"Is good."</p>
-          </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
-            <p className="text-xs uppercase text-slate-400 font-semibold">Example output</p>
-            <p className="text-white"><span className="text-slate-400">Tone:</span> distant</p>
-            <p className="text-white"><span className="text-slate-400">Emotion:</span> low engagement</p>
-            <p className="text-white"><span className="text-slate-400">Strategy:</span> avoiding conflict</p>
-            <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
-          </div>
-        </div>
       </section>
 
       {/* FUNCTIES */}
@@ -256,7 +239,7 @@ export default function HomeClient() {
 
         <button
           onClick={startAnalyzeFlow}
-          className="mt-10 px-10 py-4 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
+          className="mt-10 px-10 py-4 rounded-full bg-white text-black font-semibold text-lg hover:bg-slate-200 transition"
         >
           Start analysis
         </button>
@@ -271,7 +254,7 @@ export default function HomeClient() {
             <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
             <button
               onClick={goToDemo}
-              className="px-5 py-3 rounded-xl bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
+              className="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
             >
               Next: see a demo
             </button>
@@ -333,6 +316,27 @@ export default function HomeClient() {
           >
             ↓
           </button>
+        </div>
+      </section>
+
+      {/* YOUR TURN INPUT */}
+      <section className="px-6 pb-12">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-3">
+            <p className="text-xs uppercase text-slate-400 font-semibold">Your turn</p>
+            <textarea
+              className="w-full h-40 bg-black/40 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+              placeholder="Paste one message to see how we read it."
+            />
+            <p className="text-slate-500 text-sm">Paste a single message; you’ll continue in the analyzer after login.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
+            <p className="text-xs uppercase text-slate-400 font-semibold">What you’ll see</p>
+            <p className="text-white"><span className="text-slate-400">Tone:</span> distant</p>
+            <p className="text-white"><span className="text-slate-400">Emotion:</span> low engagement</p>
+            <p className="text-white"><span className="text-slate-400">Strategy:</span> avoiding conflict</p>
+            <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
+          </div>
         </div>
       </section>
 
