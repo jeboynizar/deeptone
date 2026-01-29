@@ -66,16 +66,12 @@ export default function HomeClient() {
   const toolsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const howRef = useRef<HTMLDivElement>(null);
+  const demoRef = useRef<HTMLDivElement>(null);
+  const readyRef = useRef<HTMLDivElement>(null);
   const [showExample, setShowExample] = useState(true);
   const [tourOpen, setTourOpen] = useState(false);
   const [tourStep, setTourStep] = useState(0);
   const [tourDone, setTourDone] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const done = sessionStorage.getItem("deeptone_tour_done") === "1";
-    if (done) setTourDone(true);
-  }, []);
 
   function handleDemoRun() {
     setShowExample(true);
@@ -127,6 +123,14 @@ export default function HomeClient() {
 
   function startAnalyzeFlow() {
     howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function goToDemo() {
+    demoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function goToReady() {
+    readyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -414,10 +418,10 @@ export default function HomeClient() {
             <h3 className="text-2xl font-bold text-white">Start in 10 seconds</h3>
             <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
             <button
-              onClick={() => router.push("/sign-in?redirect=/analyze")}
+              onClick={goToDemo}
               className="px-5 py-3 rounded-xl bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
             >
-              Ready? Go to analyzer
+              Next: see a demo
             </button>
           </div>
           <div className="space-y-3">
@@ -450,22 +454,57 @@ export default function HomeClient() {
           </div>
         </div>
 
+      </section>
+
+      {/* DEMO */}
+      <section ref={demoRef} className="px-6 pb-12">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5">
+            <p className="text-xs uppercase text-slate-400 font-semibold mb-2">Demo input</p>
+            <p className="text-white text-lg">"Is good."</p>
+            <p className="text-slate-400 text-sm mt-2">Short, vague reply → low clarity</p>
+          </div>
+          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
+            <p className="text-xs uppercase text-slate-400 font-semibold">Demo output</p>
+            <p className="text-white"><span className="text-slate-400">Tone:</span> distant</p>
+            <p className="text-white"><span className="text-slate-400">Emotion:</span> low engagement</p>
+            <p className="text-white"><span className="text-slate-400">Strategy:</span> avoiding conflict</p>
+            <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
+          </div>
+        </div>
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
-          <p className="text-slate-200 text-lg font-semibold">You’re ready</p>
-          <p className="text-slate-400 text-sm">Click below to open the analyzer and paste your text.</p>
+          <p className="text-slate-200 text-lg font-semibold">Ready for your turn?</p>
           <button
-            onClick={() => router.push("/sign-in?redirect=/analyze")}
-            className="px-5 py-3 rounded-full border border-slate-700 bg-slate-900 text-white hover:border-slate-500 transition"
-          >
-            Open analyzer
-          </button>
-          <button
-            onClick={() => router.push("/analyze")}
+            onClick={goToReady}
             className="text-3xl text-slate-400 hover:text-white animate-bounce"
-            aria-label="Go to analyzer"
+            aria-label="Go to ready step"
           >
             ↓
           </button>
+        </div>
+      </section>
+
+      {/* READY */}
+      <section ref={readyRef} className="px-6 pb-16 text-center">
+        <div className="max-w-3xl mx-auto space-y-3">
+          <p className="text-sm uppercase tracking-[0.2em] text-slate-400">You’re ready</p>
+          <h3 className="text-3xl font-bold text-white">Open the analyzer and paste your text</h3>
+          <p className="text-slate-300">After login we drop you straight into the analyzer so you stay in flow.</p>
+          <div className="flex flex-col items-center gap-3">
+            <button
+              onClick={() => router.push("/sign-in?redirect=/analyze")}
+              className="px-6 py-3 rounded-full bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
+            >
+              Go to analyzer
+            </button>
+            <button
+              onClick={() => router.push("/analyze")}
+              className="text-3xl text-slate-400 hover:text-white animate-bounce"
+              aria-label="Open analyzer"
+            >
+              ↓
+            </button>
+          </div>
         </div>
       </section>
 
