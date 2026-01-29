@@ -5,22 +5,20 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
-import { useLanguage } from "./LanguageProvider";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { lang, toggleLanguage, isEn } = useLanguage();
 
   const tools = [
-    { href: "/dashboard", label: isEn ? "Home" : "Home", icon: "🏠" },
-    { href: "/analyze", label: isEn ? "Analyze" : "Analyseren", icon: "🔍" },
+    { href: "/dashboard", label: "Home", icon: "🏠" },
+    { href: "/analyze", label: "Analyze", icon: "🔍" },
     { href: "/flirt", label: "Flirt", icon: "💬" },
     { href: "/toxicity", label: "Toxicity", icon: "⚠️" },
-    { href: "/strategie", label: isEn ? "Strategy" : "Strategie", icon: "♟️" },
+    { href: "/strategie", label: "Strategy", icon: "♟️" },
     { href: "/timeline", label: "Timeline", icon: "📈" },
     { href: "/rewrite", label: "Rewrite", icon: "✏️" },
-    { href: "/tone", label: isEn ? "Tone" : "Tone", icon: "🎭" },
+    { href: "/tone", label: "Tone", icon: "🎭" },
   ];
 
 
@@ -52,35 +50,9 @@ export default function Sidebar() {
             </span>
             <div className="flex-1 min-w-0">
               <h1 className="text-xl font-extrabold text-white tracking-tight">DeepTone</h1>
-              <p className="text-slate-400 text-xs mt-0.5">{isEn ? "Read what’s unsaid" : "Lees wat niet wordt gezegd"}</p>
+              <p className="text-slate-400 text-xs mt-0.5">Read what’s unsaid</p>
             </div>
             <UserButton afterSignOutUrl="/sign-in" appearance={{ elements: { userButtonAvatarBox: "w-9 h-9", userButtonOuterIdentifier: "hidden" } }} />
-          </div>
-
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-300">
-            <span>{isEn ? "Language" : "Taal"}</span>
-            <div className="inline-flex rounded-full border border-slate-700 bg-slate-900/70 overflow-hidden">
-              <button
-                onClick={toggleLanguage}
-                className={`px-3 py-1 text-[11px] font-semibold transition ${
-                  lang === "nl"
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-200 hover:text-white"
-                }`}
-              >
-                NL
-              </button>
-              <button
-                onClick={toggleLanguage}
-                className={`px-3 py-1 text-[11px] font-semibold transition ${
-                  lang === "en"
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-200 hover:text-white"
-                }`}
-              >
-                EN
-              </button>
-            </div>
           </div>
         </div>
 
@@ -107,7 +79,7 @@ export default function Sidebar() {
         <div className="p-4 border-t border-slate-800/80">
           <SignOutButton redirectUrl="/sign-in">
             <button className="w-full px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition shadow-lg shadow-red-600/25">
-              {isEn ? "Sign out" : "Uitloggen"}
+              Sign out
             </button>
           </SignOutButton>
         </div>

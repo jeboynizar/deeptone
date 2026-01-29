@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-export type Language = "nl" | "en";
+export type Language = "en";
 
 type LanguageContextValue = {
   lang: Language;
@@ -13,24 +13,19 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "deeptone_lang";
-
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Language>("nl");
+  const [lang, setLang] = useState<Language>("en");
 
+  // Force English everywhere; ignore stored values
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "nl") {
-      setLang(stored);
-    }
+    setLang("en");
   }, []);
 
-  const setLanguage = (l: Language) => {
-    setLang(l);
-    localStorage.setItem(STORAGE_KEY, l);
+  const setLanguage = (_l: Language) => {
+    setLang("en");
   };
 
-  const toggleLanguage = () => setLanguage(lang === "en" ? "nl" : "en");
+  const toggleLanguage = () => setLang("en");
 
   const value = useMemo(
     () => ({ lang, isEn: lang === "en", toggleLanguage, setLanguage }),
