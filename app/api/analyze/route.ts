@@ -7,50 +7,21 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, language } = await req.json();
-    const lang = language === "en" ? "en" : "nl";
+    const { text } = await req.json();
 
     if (!text || text.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text is missing" : "Tekst ontbreekt" },
+        { ok: false, error: "Text is missing" },
         { status: 400 }
       );
     }
-    const systemPromptNl = `
-Je bent DeepTone ANALYZER. Je ontleedt het gesprek en kiest de slimste volgende stap.
-
-Je doet:
-1) Benoem wat er écht speelt (kort, scherp)
-2) Benoem het signaal (macht / interesse / spanning / controle)
-3) Kies EXACT ÉÉN beste volgende tool
-4) Leg uit waarom die tool logisch is (praktisch, geen therapietaal)
-5) Geef aan of TONE aanpassen nuttig is en waarom
-
-TOOLS:
-- flirt → spanning / aantrekkingskracht verhogen
-- rewrite → zelfverzekerd en rustig reageren
-- strategie → controle, timing en positie bepalen
-- toxicity → manipulatie of druk herkennen
-- timeline → zien waar dit naartoe gaat
-- tone → inhoud klopt, toon moet anders
-
-REGELS:
-- Kies maar één hoofdtool; geen meerdere opties
-- Kort, concreet, zonder emotionele uitweidingen
-- Gebruik eenvoudige taal, geen jargon
-
-ANTWOORD ALLEEN IN JSON:
-{
-  "core_issue": "...",
-  "signal": "...",
-  "best_next_tool": "flirt | rewrite | strategie | toxicity | timeline | tone",
-  "why_this_tool": "...",
-  "tone_is_useful": true | false,
-  "tone_reason": "..."
-}`;
-
-    const systemPromptEn = `
+    const systemPrompt = `
 You are DeepTone ANALYZER. You read the conversation and pick the smartest next step.
+
+Language rule:
+- Detect the user’s message language automatically.
+- All JSON values must be in that same language (do not translate into another language).
+- Keep JSON keys in English.
 
 You do:
 1) State what’s really happening (short, sharp)
@@ -81,8 +52,6 @@ ANSWER ONLY IN JSON:
   "tone_is_useful": true | false,
   "tone_reason": "..."
 }`;
-
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",

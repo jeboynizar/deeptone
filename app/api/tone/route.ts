@@ -7,57 +7,37 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, customTone, language } = await req.json();
-    const lang = language === "en" ? "en" : "nl";
+    const { text, customTone } = await req.json();
 
     if (!text || !customTone) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text and tone description are required" : "Tekst en custom tone beschrijving zijn verplicht" },
+        { ok: false, error: "Text and tone description are required" },
         { status: 400 }
       );
     }
 
     if (typeof text !== "string" || text.trim().length < 3) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text is too short" : "Tekst is te kort" },
+        { ok: false, error: "Text is too short" },
         { status: 400 }
       );
     }
 
     if (typeof customTone !== "string" || customTone.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Tone description is too short (min 5 chars)" : "Tone beschrijving is te kort (min 5 karakters)" },
+        { ok: false, error: "Tone description is too short (min 5 chars)" },
         { status: 400 }
       );
     }
 
-    const systemPromptNl = `
-  Je bent DeepTone TONE. Je verandert alleen de tone, nooit de inhoud.
-  Persona: menselijk, direct, nul AI-tone, nooit cringe.
-  Niks mag klinken als AI. Maak het menselijk, vloeiend en direct stuurklaar.
-
-  TAKEN:
-  - Je krijgt een bericht en een tone-beschrijving
-  - Je schrijft dezelfde boodschap in precies die tone
-
-  BELANGRIJK:
-  - Inhoud en betekenis blijven exact gelijk
-  - Lengte blijft ongeveer gelijk; geen opvulling
-  - Tone volgt de beschrijving letterlijk (bijv. zakelijk/kort, speels/licht, assertief/duidelijk)
-  - Geen emojis, hashtags, uitroeptekens
-  - Geen complimenten, pep-talk of motiverende taal
-  - Geen woorden als "sorry", "misschien", "proberen", "hopelijk"
-
-  OUTPUT:
-  - Geldige JSON, geen extra tekst
-  - Korte, duidelijke zinnen die natuurlijk lezen
-
-  {"original": "Originele bericht", "tone_version": "Hetzelfde bericht in de nieuwe tone", "tone_description": "Wat was de tone", "why_this_works": "Wat veranderde"}`;
-
-    const systemPromptEn = `
+    const systemPrompt = `
   You are DeepTone TONE. You change only the tone, never the content.
   Persona: human, direct, zero AI tone, never cringe.
-  Nothing may sound AI-made. Keep it human, fluid, and send-ready.
+
+  Language rule:
+  - Detect the user's message language automatically.
+  - All JSON values must be in that same language (do not translate into another language).
+  - Keep JSON keys in English.
 
   TASK:
   - You get a message and a tone description
@@ -77,18 +57,13 @@ export async function POST(req: Request) {
 
   {"original": "Original message", "tone_version": "Same message in the new tone", "tone_description": "What the tone was", "why_this_works": "What changed"}`;
 
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
-
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content:
-            lang === "en"
-              ? `ORIGINAL MESSAGE:\n"${text}"\n\nNEW TONE:\n"${customTone}"\n\nPut the message in this tone.`
-              : `ORIGINEEL BERICHT:\n"${text}"\n\nNIEUWE TONE:\n"${customTone}"\n\nZet het bericht in deze tone.`,
+          content: `ORIGINAL MESSAGE:\n"${text}"\n\nNEW TONE:\n"${customTone}"\n\nRewrite in that tone.`,
         },
       ],
       temperature: 0.75,

@@ -131,6 +131,8 @@ export default function HomeClient() {
           We surface emotional tone, psychological strategy, and what the other person is trying to achieve.
         </motion.p>
 
+        <p className="mt-4 text-slate-400 text-sm">Any language works; replies and advice return in the language you paste.</p>
+
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/sign-in?redirect=/analyze"
@@ -288,7 +290,7 @@ export default function HomeClient() {
               className="w-full h-40 bg-black/40 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
               placeholder="Paste one message to see how we read it."
             />
-            <p className="text-slate-500 text-sm">Paste a single message; you’ll continue in the analyzer after login.</p>
+            <p className="text-slate-500 text-sm">Paste a single message in any language; you’ll continue in the analyzer after login and get output in that language.</p>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950 p-5 space-y-2">
             <p className="text-xs uppercase text-slate-400 font-semibold">What you’ll see</p>

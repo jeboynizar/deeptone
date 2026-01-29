@@ -7,70 +7,24 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, intent, language } = await req.json();
-    const lang = language === "en" ? "en" : "nl";
+    const { text, intent } = await req.json();
 
     if (!text?.trim() || !intent?.trim()) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text and intent are required" : "Tekst en intent zijn verplicht" },
+        { ok: false, error: "Text and intent are required" },
         { status: 400 }
       );
     }
 
-    const systemPromptNl = `
-Je bent DeepTone REWRITE.
-Doel: eerst kort advies, daarna 3 stuurklare antwoorden die mijn intentie het beste dienen.
-Persona: menselijk, direct, nul AI-tone, nooit cringe.
-
-BELANGRIJK:
-- Begin met 1 korte adviesregel (wat te doen / wat vermijden)
-- Jij kiest per antwoord de juiste lengte; nooit langer dan nodig
-- Sommige antwoorden mogen één korte zin zijn; andere iets langer als dat echt beter werkt
-- Niks mag klinken als AI; menselijk, direct, vloeiend
-- Minstens één antwoord eindigt met een korte, kalme vraag die het gesprek openhoudt (niet needy)
-- Antwoorden zijn stuurklare berichten; geen uitleg over wat er gezegd is, geen "dit is" of parafrases
-- Bij begroetingen: geef directe, warme reactie terug; bv. "hey babe" → "hey schat, alles goed?"
-
-STIJL (voor alle antwoorden):
-- Natuurlijk, kalm, zelfverzekerd, geen overselling
-- Geen nervositeit; stevig maar niet agressief
-
-HOUDING:
-- Grenzen, eerlijk, interesse zonder druk
-- Licht humoristisch als passend
-
-VERBODEN:
-- Therapie- of coachtaal
-- Smeken of verontschuldigen
-- Overuitleg of moraliseren
-- Opsommingstekens of meta-commentaar in het antwoord
-- Emojis, hashtags, uitroeptekens
-- Complimenten, pep-talk of motiverende taal
-- Woorden als "sorry", "misschien", "proberen", "hopelijk"
-
-OUTPUT REGELS:
-- Geef precies 3 antwoorden: 2 normaal (menselijk/steady) + 1 extra zelfverzekerde
-- Zet het zelfverzekerde antwoord als laatste en label het duidelijk
-- Elk antwoord heeft een andere toon/aanpak
-- Zet de adviesregel altijd bovenaan in JSON, daaronder de antwoorden
-- GEEN extra tekst buiten JSON
-
-FORMAT (STRICT):
-{
-  "advice": "één korte adviesregel",
-  "answers": [
-    {
-      "label": "korte beschrijving van de toon",
-      "text": "het exacte antwoord dat ik moet sturen",
-      "why_this_works": "korte uitleg waarom dit werkt"
-    }
-  ]
-}`;
-
-    const systemPromptEn = `
+    const systemPrompt = `
 You are DeepTone REWRITE.
 Goal: give one short piece of advice first, then 3 send-ready replies that best serve my intent.
 Persona: human, direct, zero AI tone, never cringe.
+
+Language rule:
+- Detect the user’s message language automatically.
+- All JSON values must be in that same language (do not translate into another language).
+- Keep JSON keys in English.
 
 IMPORTANT:
 - Start with 1 short line of advice (what to do / avoid)
@@ -117,18 +71,13 @@ FORMAT (STRICT):
   ]
 }`;
 
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
-
     const completion = await openai.chat.completions.create({
       model: "gpt-4.1-mini",
       messages: [
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content:
-            lang === "en"
-              ? `THEIR MESSAGE:\n"${text}"\n\nYOUR INTENT:\n"${intent}"`
-              : `HUN BERICHT:\n"${text}"\n\nJOUW INTENTIE:\n"${intent}"`,
+          content: `USER MESSAGE:\n"${text}"\n\nUSER INTENT:\n"${intent}"`,
         },
       ],
       temperature: 0.8,

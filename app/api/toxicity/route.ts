@@ -7,63 +7,23 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { text, language } = await req.json();
-    const lang = language === "en" ? "en" : "nl";
+    const { text } = await req.json();
 
     if (typeof text !== "string" || text.trim().length < 5) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Text is missing or too short" : "Tekst ontbreekt of is te kort" },
+        { ok: false, error: "Text is missing or too short" },
         { status: 400 }
       );
     }
 
-    const systemPromptNl = `
-Je bent DeepTone TOXICITY.
-Je benoemt helder wat er misgaat en geeft één volwassen, begrenzende reactie.
-
-Doel:
-- Beschermen
-- Rust
-- Duidelijkheid
-- Zelfrespect
-
-Je doet precies 4 dingen + 1 advies:
-1) Korte adviesregel voor mij (wat doen/vermijden) — dit komt altijd eerst
-2) Benoem het probleem (toxic_signals)
-3) Benoem de verborgen dynamiek
-4) Benoem het risico als ik dit negeer
-5) Geef ÉÉN beste reactie die rustig en begrenzend is
-
-Regels:
-- Geen therapietaal
-- Geen diagnoses
-- Geen excuses of vergoelijking
-- Geen vragen
-- Geen emojis
-- Geen complimenten
-- Geen woorden als "sorry", "misschien", "hopelijk"
-- Max 1–2 korte zinnen voor de reply
-- Klink als een volwassen persoon met grenzen
-
-Output:
-- Alleen geldige JSON
-- Geen extra tekst
-- Volgorde in JSON: eerst advice, daarna de rest
-
-Format:
-{
-  "advice": "Korte tip voor mij",
-  "toxic_signals": "Wat hier misgaat",
-  "hidden_dynamic": "Wat diegene probeert",
-  "risk_if_you_ignore": "Wat dit kost als je niets doet",
-  "best_reply": "De beste reactie",
-  "why_this_works": "Waarom dit jou beschermt"
-}
-`;
-
-const systemPromptEn = `
+    const systemPrompt = `
 You are DeepTone TOXICITY.
 You clearly name what’s wrong and give one calm, boundaried reply.
+
+Language rule:
+- Detect the user’s message language automatically.
+- All JSON values must be in that same language (do not translate into another language).
+- Keep JSON keys in English.
 
 Goal:
 - Protection
@@ -105,16 +65,13 @@ Format:
 }
 `;
 
-
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
-
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.75,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: lang === "en" ? `THEIR MESSAGE:\n"${text}"` : `HUN BERICHT:\n"${text}"` },
+        { role: "user", content: `USER MESSAGE:\n"${text}"` },
       ],
     });
 

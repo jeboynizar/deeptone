@@ -8,48 +8,31 @@ const openai = new OpenAI({
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { mode, other, you, summary, language } = body;
-    const lang = language === "en" ? "en" : "nl";
+    const { mode, other, you, summary } = body;
 
     if (
       (mode === "per_person" && (!other || !you)) ||
       (mode === "summary" && !summary)
     ) {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Input is missing" : "Invoer ontbreekt" },
+        { ok: false, error: "Input is missing" },
         { status: 400 }
       );
     }
 
     const situation =
       mode === "per_person"
-        ? `DE ANDER STUURT:\n${other}\n\nJIJ STUURT:\n${you}`
+        ? `OTHER SAID:\n${other}\n\nYOU SAID:\n${you}`
         : summary;
 
-    const systemPromptNl = `
-  Je bent DeepTone TIMELINE. Je toont het patroon, de richting en wat nu slim is.
-  Niks mag klinken als AI. Kort, menselijk, feitelijk.
-
-  Niet doen:
-  - Geen toekomst voorspellen
-  - Geen gevoelsanalyse of wensdenken
-
-  Wel doen:
-  - Benoem het patroon
-  - Benoem de richting (oplopend / aflopend / vast / wisselend)
-  - Benoem het sleutel-moment
-  - Benoem wie de macht verschuift
-  - Benoem waar dit naartoe beweegt
-  - Geef één beste zet nu
-
-  Let op signalen: wie initieert, snelheid van reacties, interesse stijgt/daalt, wie investeert, wie controle heeft.
-
-  ANTWOORD ALTIJD IN GELDIGE JSON. GEEN EXTRA TEKST.
-  { "pattern": "Wat je ziet", "direction": "oplopend|aflopend|vast|wisselend", "key_moment": "Wanneer het draaide", "power_shift": "Wie de touwtjes in handen heeft", "what_this_leads_to": "Waar je eindigt", "best_move_now": "Wat je vandaag doet"}`;
-
-    const systemPromptEn = `
+    const systemPrompt = `
   You are DeepTone TIMELINE. You reveal the pattern, direction, and best move now.
   Nothing may sound AI-made. Be brief, human, factual.
+
+  Language rule:
+  - Detect the user's message language automatically.
+  - All JSON values must be in that same language (do not translate into another language).
+  - Keep JSON keys in English.
 
   Do NOT:
   - Predict the future
@@ -67,8 +50,6 @@ export async function POST(req: Request) {
 
   ANSWER ONLY IN VALID JSON. NO EXTRA TEXT.
   { "pattern": "What you see", "direction": "rising|falling|stuck|mixed", "key_moment": "When it turned", "power_shift": "Who holds control", "what_this_leads_to": "Where this ends", "best_move_now": "What to do now"}`;
-
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",

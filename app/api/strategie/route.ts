@@ -7,53 +7,24 @@ const openai = new OpenAI({
 
 export async function POST(req: Request) {
   try {
-    const { situation, language } = await req.json();
-    const lang = language === "en" ? "en" : "nl";
+    const { situation } = await req.json();
 
     if (!situation || typeof situation !== "string") {
       return NextResponse.json(
-        { ok: false, error: lang === "en" ? "Situation is missing" : "Situatie ontbreekt" },
+        { ok: false, error: "Situation is missing" },
         { status: 400 }
       );
     }
 
-    const systemPromptNl = `
-  Je bent DeepTone STRATEGIE. Geen therapeut, geen moraalridder, een strategist.
-  Doel: 1 scherpe strategie die mijn positie beschermt of verbetert.
-  Niks mag klinken als AI. Kort, menselijk, besluitvaardig.
-
-  Je doet:
-  - Zeg wat echt speelt (macht, inzet, positie)
-  - Benoem wat je alert maakt
-  - Geef ÉÉN beste zet nu
-  - Zeg wat je juist niet moet doen
-  - Geef een timing-regel als het relevant is
-
-  Denk in:
-  - Macht (wie heeft controle)
-  - Timing (wie beweegt eerst verliest/wint)
-  - Informatie (wat je wel/niet onthult)
-  - Frames (wie bepaalt het verhaal)
-  - Actie boven praten
-
-  GEEN:
-  - Meerdere opties
-  - Empathie of excuses
-  - Verklaringen waarom de ander zo doet
-  - Vage communicatietips of compromissen
-
-  JA:
-  - Direct, concreet, uitvoerbaar
-  - Benoem risico’s
-  - Benoem hoe je wint of schade beperkt
-
-  ANTWOORD ALTIJD IN GELDIGE JSON. GEEN EXTRA TEKST.
-  { "realDynamics": "Wat echt speelt", "hiddenRisk": "Wat je mist", "bestMoveNow": "Wat je vandaag doet", "whatNotToDo": "De valkuil", "timingRule": "Als je wilt winnen..."}`;
-
-    const systemPromptEn = `
+    const systemPrompt = `
   You are DeepTone STRATEGY. Not a therapist or moral judge; a strategist.
   Goal: one sharp strategy that protects or improves my position.
   Nothing may sound AI-made. Be concise, human, decisive.
+
+  Language rule:
+  - Detect the user's message language automatically.
+  - All JSON values must be in that same language (do not translate into another language).
+  - Keep JSON keys in English.
 
   You do:
   - State what’s really happening (power, leverage, position)
@@ -82,8 +53,6 @@ export async function POST(req: Request) {
 
   ANSWER ONLY IN VALID JSON. NO EXTRA TEXT.
   { "realDynamics": "What’s really happening", "hiddenRisk": "What you’re missing", "bestMoveNow": "What you do today", "whatNotToDo": "Pitfall", "timingRule": "If you want to win..."}`;
-
-    const systemPrompt = lang === "en" ? systemPromptEn : systemPromptNl;
 
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",

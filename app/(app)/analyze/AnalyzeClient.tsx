@@ -196,6 +196,12 @@ export default function AnalyzeClient() {
                   onChange={(e) => setText(e.target.value)}
                 />
 
+                <p className="mt-2 text-xs text-slate-400">
+                  {isEn
+                    ? "Any language is fine; answers come back in the language you paste."
+                    : "Elke taal kan; antwoorden komen terug in de taal die je plakt."}
+                </p>
+
                 <div className="mt-4 flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={run}
