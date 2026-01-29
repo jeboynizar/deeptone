@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 const personas = [
   {
@@ -64,61 +64,13 @@ const personas = [
 export default function HomeClient() {
   const router = useRouter();
   const toolsRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLDivElement>(null);
   const howRef = useRef<HTMLDivElement>(null);
   const demoRef = useRef<HTMLDivElement>(null);
   const readyRef = useRef<HTMLDivElement>(null);
-  const [showExample, setShowExample] = useState(true);
-  const [tourOpen, setTourOpen] = useState(false);
-  const [tourStep, setTourStep] = useState(0);
-  const [tourDone, setTourDone] = useState(false);
-
-  function handleDemoRun() {
-    setShowExample(true);
-    try {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("deeptone_input", "them: Okay, sure.\nme: ?");
-      }
-    } catch (e) {
-      // ignore storage issues
-    }
-    router.push("/analyze");
-  }
-
-  const steps = [
-    {
-      title: "Step 1: analyze here",
-      body: "Paste your message in Analyze to see tone, intent, and strategy.",
-      actionLabel: "Go to input",
-      action: scrollToInput,
-    },
-    {
-      title: "Step 2: preview output",
-      body: "Hit 'Run example' to view the exact output format before sending your own text.",
-      actionLabel: "Run example",
-      action: handleDemoRun,
-    },
-    {
-      title: "Step 3: continue in a tool",
-      body: "Pick Analyze, Tone, Flirt, or another tool and keep the same text context.",
-      actionLabel: "Go to tools",
-      action: () => scrollToTools(false),
-    },
-  ];
-
-  const atLastStep = tourStep === steps.length - 1;
   const loginLocked = false;
 
-  function scrollToTools(openTour?: boolean) {
+  function scrollToTools() {
     toolsRef.current?.scrollIntoView({ behavior: "smooth" });
-    if (openTour && !tourDone) {
-      setTourOpen(true);
-      setTourStep(0);
-    }
-  }
-
-  function scrollToInput() {
-    inputRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
   function startAnalyzeFlow() {
@@ -210,7 +162,7 @@ export default function HomeClient() {
 
         {/* SCROLL PIJL */}
         <button
-          onClick={() => scrollToTools(true)}
+          onClick={scrollToTools}
           className="mt-10 text-4xl text-slate-300 animate-bounce hover:text-white transition"
           aria-label="Scroll to features"
         >
@@ -231,106 +183,6 @@ export default function HomeClient() {
             <p className="text-white"><span className="text-slate-400">Emotion:</span> low engagement</p>
             <p className="text-white"><span className="text-slate-400">Strategy:</span> avoiding conflict</p>
             <p className="text-white"><span className="text-slate-400">Risk:</span> miscommunication</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ZO WERKT HET */}
-      <section className="px-6 pb-16">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 rounded-2xl border border-slate-800 bg-slate-950 p-6">
-          <div className="lg:col-span-1 space-y-3">
-            <p className="text-sm uppercase tracking-wide text-slate-400">How it works</p>
-            <h3 className="text-2xl font-bold text-white">Start in 10 seconds</h3>
-            <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
-            <button
-              onClick={scrollToInput}
-              className="px-5 py-3 rounded-xl bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
-            >
-              Start with your text
-            </button>
-          </div>
-          <div className="space-y-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">1. Paste text</p>
-              <p className="text-white">them: Okay, sure. <span className="text-slate-500">/</span> me: ?</p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">2. DeepTone analyzes</p>
-              <p className="text-white">Tone: passive, avoiding. Intent: keeping distance.</p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">3. You see</p>
-              <p className="text-white">Tone, intent, and strategy, plus replies to send.</p>
-            </div>
-          </div>
-          <div className="space-y-3">
-            <div className="rounded-xl border border-blue-600/40 bg-blue-600/10 p-4">
-              <p className="text-xs uppercase text-blue-300 font-semibold mb-1">What you get out</p>
-              <p className="text-white">A fast read on tone, intent, and strategy, plus three replies you can send immediately.</p>
-            </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Privacy</p>
-              <p className="text-white">Text is not stored. DeepTone uses AI to analyze communication. Contact: deeptone@xerova.info.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* DEMO INPUT + SAMPLE */}
-      <section ref={inputRef} className="px-6 pb-24">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6">
-            <p className="text-sm uppercase tracking-wide text-slate-400 mb-2">Demo</p>
-            <h3 className="text-2xl font-bold mb-4">Paste text (or use the example)</h3>
-            <textarea
-              className="w-full h-48 bg-black/40 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-              defaultValue={`them: Okay, sure.
-              me: ?`}
-              readOnly
-            />
-              <p className="text-slate-500 text-sm mt-3">Send your real input via the tools. This example shows exactly what you get.</p>
-            <button
-              onClick={handleDemoRun}
-              className="mt-4 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold"
-            >
-              Run example
-            </button>
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 p-6 space-y-4">
-            <p className="text-sm uppercase tracking-wide text-slate-400">Example output</p>
-            {!showExample ? (
-              <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/60 p-6 text-slate-500 text-sm text-center">
-                Click "Run example" to see the fixed demo result.
-              </div>
-            ) : (
-              <>
-                <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                  <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Advice</p>
-                  <p className="text-white">Ask a short follow-up and put the ball with them.</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Tone</p>
-                    <p className="text-white">Passive, distant, avoiding.</p>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Strategy</p>
-                    <p className="text-white">Delaying or shutting down without committing.</p>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                    <p className="text-xs uppercase text-slate-400 font-semibold mb-1">Intent</p>
-                    <p className="text-white">Keeping distance, dodging responsibility.</p>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-blue-600/50 bg-blue-600/10 p-4">
-                  <p className="text-xs uppercase text-blue-300 font-semibold mb-1">Ready-to-send reply</p>
-                  <p className="text-white text-lg">Got it. What do you need from me now?</p>
-                </div>
-              </>
-            )}
           </div>
         </div>
       </section>
