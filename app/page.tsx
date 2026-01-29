@@ -136,13 +136,13 @@ export default function HomeClient() {
             href="/sign-in?redirect=/analyze"
             className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
           >
-            Ga naar app
+            Go to app
           </Link>
           <button
             onClick={scrollToHow}
             className="px-8 py-3 rounded-full border border-slate-700 text-slate-100 font-semibold text-lg hover:border-slate-500 transition"
           >
-            Uitleg
+            How it works
           </button>
         </div>
 
@@ -303,7 +303,7 @@ export default function HomeClient() {
             href="/sign-in?redirect=/analyze"
             className="px-6 py-3 rounded-full bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
           >
-            Start in de analyzer
+            Open analyzer
           </Link>
         </div>
       </section>
