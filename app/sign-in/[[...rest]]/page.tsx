@@ -4,7 +4,15 @@ import { SignIn } from "@clerk/nextjs";
 
 const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
-export default function SignInPage() {
+export default function SignInPage({
+  searchParams,
+}: {
+  searchParams: { [key: string]: string | string[] | undefined };
+}) {
+  const redirect =
+    (Array.isArray(searchParams.redirect)
+      ? searchParams.redirect[0]
+      : searchParams.redirect) || "/";
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -76,7 +84,9 @@ export default function SignInPage() {
                 colorBackground: "#f8fafc",
               },
             }}
-            redirectUrl="/"
+            redirectUrl={redirect}
+            afterSignInUrl={redirect}
+            afterSignUpUrl={redirect}
           />
         ) : (
           <div className="rounded-2xl border-2 border-slate-300 bg-white p-4 text-center text-slate-700 text-sm">

@@ -70,20 +70,8 @@ export default function HomeClient() {
   const readyRef = useRef<HTMLDivElement>(null);
   const loginLocked = false;
 
-  function scrollToTools() {
-    toolsRef.current?.scrollIntoView({ behavior: "smooth" });
-  }
-
-  function startAnalyzeFlow() {
+  function scrollToHow() {
     howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function goToDemo() {
-    demoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function goToReady() {
-    readyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -143,32 +131,22 @@ export default function HomeClient() {
           We surface emotional tone, psychological strategy, and what the other person is trying to achieve.
         </motion.p>
 
-        <div className="mt-10 flex flex-col items-center gap-3">
-          <button
-            onClick={startAnalyzeFlow}
-            className="px-8 py-3 rounded-full bg-white text-black font-semibold text-lg hover:bg-slate-200 transition"
+        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/sign-in?redirect=/analyze"
+            className="px-8 py-3 rounded-full bg-yellow-300 text-black font-semibold text-lg hover:bg-yellow-200 transition"
           >
-            Analyze text
+            Ga naar app
+          </Link>
+          <button
+            onClick={scrollToHow}
+            className="px-8 py-3 rounded-full border border-slate-700 text-slate-100 font-semibold text-lg hover:border-slate-500 transition"
+          >
+            Uitleg
           </button>
-          <p className="text-slate-500 text-sm">AI-powered. Your text isn’t stored. No marketing trackers. Owner: Xerova (deeptone@xerova.info).</p>
         </div>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm text-slate-200">
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Step: paste your text</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Output: advice + 3 replies</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">Speed: ~5 seconds</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">No storage. No trackers.</span>
-          <span className="px-3 py-2 rounded-full border border-slate-700 bg-slate-900">We look at why, not just what</span>
-        </div>
-
-        {/* SCROLL PIJL */}
-        <button
-          onClick={scrollToTools}
-          className="mt-10 text-4xl text-slate-300 animate-bounce hover:text-white transition"
-          aria-label="Scroll to features"
-        >
-          ↓
-        </button>
+        <p className="mt-4 text-slate-500 text-sm">AI-powered. Je tekst wordt niet opgeslagen. Geen marketing trackers. Owner: Xerova (deeptone@xerova.info).</p>
       </section>
 
       {/* FUNCTIES */}
@@ -237,13 +215,6 @@ export default function HomeClient() {
         >
           Ready to see what’s really happening?
         </motion.h2>
-
-        <button
-          onClick={startAnalyzeFlow}
-          className="mt-10 px-10 py-4 rounded-full bg-white text-black font-semibold text-lg hover:bg-slate-200 transition"
-        >
-          Start analysis
-        </button>
       </section>
 
       {/* HOW IT WORKS - SCROLL TARGET */}
@@ -253,12 +224,7 @@ export default function HomeClient() {
             <p className="text-sm uppercase tracking-wide text-slate-400">How it works</p>
             <h3 className="text-2xl font-bold text-white">Start in 10 seconds</h3>
             <p className="text-slate-300">Paste one message. DeepTone analyzes tone and intent. You see what sits under the words.</p>
-            <button
-              onClick={goToDemo}
-              className="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
-            >
-              Next: see a demo
-            </button>
+            <p className="text-slate-400 text-sm">Scroll voor de demo en jouw beurt.</p>
           </div>
           <div className="space-y-3">
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
@@ -310,13 +276,6 @@ export default function HomeClient() {
         </div>
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p className="text-slate-200 text-lg font-semibold">Ready for your turn?</p>
-          <button
-            onClick={goToReady}
-            className="text-3xl text-slate-400 hover:text-white animate-bounce"
-            aria-label="Go to ready step"
-          >
-            ↓
-          </button>
         </div>
       </section>
 
@@ -347,14 +306,7 @@ export default function HomeClient() {
           <p className="text-sm uppercase tracking-[0.2em] text-slate-400">You’re ready</p>
           <h3 className="text-3xl font-bold text-white">Open the analyzer and paste your text</h3>
           <p className="text-slate-300">After login we drop you straight into the analyzer so you stay in flow.</p>
-          <div className="flex flex-col items-center gap-3">
-            <Link
-              href="/sign-in?redirect=/analyze"
-              className="px-6 py-3 rounded-full bg-yellow-300 text-black font-semibold hover:bg-yellow-200 transition"
-            >
-              Go to analyzer
-            </Link>
-          </div>
+          <p className="text-slate-400 text-sm">Log in via de knop bovenaan om direct door te gaan.</p>
         </div>
       </section>
 
