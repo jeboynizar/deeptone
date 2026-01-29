@@ -30,6 +30,10 @@ Based on this conversation:
 - Predict what happens if they respond confidently
 - Warn about risks
 
+Language rule:
+- Detect the user's message language automatically.
+- Answer entirely in that language (no translation to another language).
+
 Be brutally honest.
 `;
 
