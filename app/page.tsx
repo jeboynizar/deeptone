@@ -497,13 +497,6 @@ export default function HomeClient() {
             >
               Go to analyzer
             </button>
-            <button
-              onClick={() => router.push("/analyze")}
-              className="text-3xl text-slate-400 hover:text-white animate-bounce"
-              aria-label="Open analyzer"
-            >
-              ↓
-            </button>
           </div>
         </div>
       </section>
