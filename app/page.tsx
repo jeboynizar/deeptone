@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { SignedIn, SignedOut, useUser } from "@clerk/nextjs";
 
 const personas = [
   {
@@ -69,6 +70,7 @@ export default function HomeClient() {
   const demoRef = useRef<HTMLDivElement>(null);
   const readyRef = useRef<HTMLDivElement>(null);
   const loginLocked = false;
+  const { isSignedIn, user } = useUser();
 
   function scrollToHow() {
     howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -85,14 +87,29 @@ export default function HomeClient() {
           <span className="font-bold text-lg">
             Deep<span className="text-blue-500">Tone</span>
           </span>
-          <Link
-            href="/sign-in"
-            className={`text-sm text-slate-300 hover:text-white ${loginLocked ? "opacity-50 cursor-not-allowed" : ""}`}
-            aria-disabled={loginLocked}
-            aria-label="Log in"
-          >
-            Log in
-          </Link>
+          <div className="flex items-center gap-3">
+            <SignedOut>
+              <Link
+                href="/sign-in"
+                className={`text-sm text-slate-300 hover:text-white ${loginLocked ? "opacity-50 cursor-not-allowed" : ""}`}
+                aria-disabled={loginLocked}
+                aria-label="Log in"
+              >
+                Log in
+              </Link>
+            </SignedOut>
+            <SignedIn>
+              <div className="flex items-center gap-2 text-sm text-slate-200">
+                <span className="hidden sm:inline text-slate-400">Signed in</span>
+                <Link
+                  href="/dashboard"
+                  className="px-3 py-1.5 rounded-full bg-blue-600 text-white font-semibold hover:bg-blue-500 transition"
+                >
+                  Open app
+                </Link>
+              </div>
+            </SignedIn>
+          </div>
         </div>
       </header>
 
@@ -132,6 +149,14 @@ export default function HomeClient() {
         </motion.p>
 
         <p className="mt-4 text-slate-400 text-sm">Any language works; replies and advice return in the language you paste.</p>
+
+        {isSignedIn && (
+          <div className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/70 border border-slate-800 text-sm text-slate-200">
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" aria-hidden />
+            Signed in{user?.primaryEmailAddress?.emailAddress ? ` as ${user.primaryEmailAddress.emailAddress}` : ""}
+            <Link href="/dashboard" className="text-sky-300 hover:text-sky-200 font-semibold ml-2">Go to dashboard</Link>
+          </div>
+        )}
 
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
