@@ -27,6 +27,22 @@ export default function RewriteClient() {
   const [showHelpInline, setShowHelpInline] = useState(false);
   const { lang, isEn } = useLanguage();
 
+  const quickIntents = isEn
+    ? [
+        "I want to avoid conflict",
+        "Keep it kind",
+        "Be firm but polite",
+        "Set a boundary",
+        "Stay playful",
+      ]
+    : [
+        "Ik wil geen ruzie",
+        "Houd het vriendelijk",
+        "Duidelijk maar beleefd",
+        "Een grens stellen",
+        "Speels blijven",
+      ];
+
   // Prefill from previous tool (Analyzer etc.)
   useEffect(() => {
     const cached = sessionStorage.getItem("deeptone_input");
@@ -148,6 +164,18 @@ export default function RewriteClient() {
               <label className="text-white font-semibold mb-2 block">
                 {isEn ? "Your intent" : "Jouw intentie"}
               </label>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {quickIntents.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setIntent(q)}
+                    className="px-3 py-1.5 rounded-full border border-slate-700 text-slate-100 text-xs hover:border-slate-500 hover:text-white transition"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
               <textarea
                 className="w-full h-24 bg-black/30 border border-slate-800 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-purple-500/40"
                 value={intent}

@@ -127,7 +127,7 @@ export default function HomeClient() {
           transition={{ duration: 0.8 }}
           className="text-5xl md:text-6xl font-extrabold leading-tight"
         >
-          Paste a message and uncover the hidden tone, intent, and strategy.
+          uncover the hidden tone, intent, and strategy under a message.
         </motion.h1>
 
         <motion.p
