@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import AppHeader from "@/components/AppHeader";
+import CookieConsent from "@/components/CookieConsent";
 
 
 
@@ -42,6 +43,7 @@ export default function RootLayout({
           
         </head>
         <body className={`${inter.variable} antialiased bg-slate-950`}>
+          <CookieConsent />
           {children}
         </body>
       </html>
