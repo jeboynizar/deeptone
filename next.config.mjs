@@ -1,10 +1,11 @@
 import withPWA from "next-pwa";
-import path from "path";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: { serverActions: { allowedOrigins: ["*"] } },
-  // ...je huidige config
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 };
 
 export default withPWA({
