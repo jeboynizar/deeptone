@@ -37,10 +37,10 @@ export default function FeedbackModal({
   return (
     <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center px-4">
       <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md space-y-4">
-        <h2 className="text-lg font-semibold">Korte feedback 🙏</h2>
+        <h2 className="text-lg font-semibold">Quick feedback 🙏</h2>
 
         <p className="text-slate-400 text-sm">
-          Wat vind je tot nu toe van DeepTone?
+          How do you feel about DeepTone so far?
         </p>
 
         <div className="flex gap-2">
@@ -60,7 +60,7 @@ export default function FeedbackModal({
         </div>
 
         <textarea
-          placeholder="Wat werkt goed? Wat mist er?"
+          placeholder="What works well? What's missing?"
           value={text}
           onChange={(e) => setText(e.target.value)}
           className="w-full h-24 bg-slate-800 border border-slate-700 rounded-lg p-3 text-sm"
@@ -71,7 +71,7 @@ export default function FeedbackModal({
           disabled={!rating}
           className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50"
         >
-          Verstuur feedback
+          Send feedback
         </button>
 
         <button
@@ -81,7 +81,7 @@ export default function FeedbackModal({
           }}
           className="w-full text-xs text-slate-500"
         >
-          Misschien later
+          Maybe later
         </button>
       </div>
     </div>

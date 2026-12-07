@@ -27,27 +27,27 @@ export default function HomeClient() {
           className="relative z-10 max-w-2xl text-center space-y-10"
         >
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight">
-            Wat gebeurt hier
+            What is actually
             <br />
-            <span className="text-red-500">echt?</span>
+            <span className="text-red-500">happening?</span>
           </h1>
 
           <p className="text-xl md:text-2xl text-slate-400">
-            DeepTone helpt je begrijpen wat taal, toon en intentie
+            DeepTone helps you see what language, tone, and intent
             <br className="hidden md:block" />
-            **daadwerkelijk doen**.
+            actually do.
           </p>
 
           <div className="flex justify-center">
             <span className="inline-flex items-center gap-2 px-6 py-3
                              rounded-full bg-blue-600/90
                              text-lg font-semibold">
-              Start via de header →
+              Start from the header →
             </span>
           </div>
 
           <p className="text-sm text-slate-500">
-            Geen marketing. Geen ruis. Alleen inzicht.
+            No marketing. No noise. Just insight.
           </p>
         </motion.div>
       </section>
@@ -62,22 +62,22 @@ export default function HomeClient() {
             viewport={{ once: true }}
             className="text-3xl md:text-4xl font-bold"
           >
-            Wanneer gebruik je DeepTone?
+            When should you use DeepTone?
           </motion.h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
             {[
               {
-                title: "Twijfel",
-                text: "Je voelt dat iets niet klopt, maar je kan het niet plaatsen.",
+                title: "Doubt",
+                text: "Something feels off, but you cannot place it.",
               },
               {
-                title: "Spanning",
-                text: "Een gesprek blijft hangen of voelt verkeerd aan.",
+                title: "Tension",
+                text: "A conversation stalls or feels wrong.",
               },
               {
-                title: "Beslissing",
-                text: "Je wilt reageren zonder jezelf te verliezen.",
+                title: "Decision",
+                text: "You want to respond without losing yourself.",
               },
             ].map((item) => (
               <motion.div
@@ -102,7 +102,7 @@ export default function HomeClient() {
 
       {/* FOOTER */}
       <footer className="pb-12 text-center text-slate-500 text-sm">
-        DeepTone analyseert taal, geen mensen. Alles blijft lokaal.
+        DeepTone analyzes language, not people. Everything stays local.
       </footer>
     </main>
   );

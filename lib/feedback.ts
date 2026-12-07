@@ -21,7 +21,7 @@ export function registerRun(): boolean {
     JSON.stringify({ date: today, count })
   );
 
-  // Laat feedback zien bij de eerste run van de dag, tenzij al gegeven vandaag.
+  // Show feedback on the first run of the day unless already given today.
   const feedbackGivenDate = localStorage.getItem(FEEDBACK_GIVEN_KEY);
   if (feedbackGivenDate === today) return false;
 

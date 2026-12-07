@@ -73,14 +73,14 @@ export default function RewriteClient() {
 
       const data = await res.json();
       if (!data.ok) {
-        setError(data.error || "Rewrite mislukt");
+        setError(data.error || "Rewrite failed");
         return;
       }
 
       setAdvice(typeof data.result.advice === "string" ? data.result.advice : "");
       setAnswers(data.result.answers || []);
 
-      // Show feedback prompt on 3e run van de dag
+      // Show feedback prompt on the first run of the day
       if (registerRun()) {
         setShowFeedback(true);
       }

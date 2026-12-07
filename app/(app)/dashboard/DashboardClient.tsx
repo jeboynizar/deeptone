@@ -25,7 +25,7 @@ export default function DashboardPage() {
   const [showIosHint, setShowIosHint] = useState(false);
   const { user } = useUser();
   const router = useRouter();
-  const firstName = user?.firstName || user?.username || "vriend";
+  const firstName = user?.firstName || user?.username || "friend";
 
   useEffect(() => {
     setItems(getDashboard());
@@ -65,9 +65,9 @@ export default function DashboardPage() {
         {/* HEADER */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-slate-400">Welkom terug, {firstName}</p>
-            <h1 className="text-4xl font-extrabold">Jouw dashboard</h1>
-            <p className="text-slate-400 mt-1">Alles wat je hebt opgeslagen, op één plek.</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-slate-400">Welcome back, {firstName}</p>
+            <h1 className="text-4xl font-extrabold">Your dashboard</h1>
+            <p className="text-slate-400 mt-1">Everything you saved in one place.</p>
           </div>
 
           {items.length > 0 && (
@@ -76,24 +76,24 @@ export default function DashboardPage() {
               className="flex items-center gap-2 text-sm text-red-300 hover:text-white px-3 py-2 rounded-xl border border-red-500/30 bg-red-500/10"
             >
               <Trash size={16} />
-              Wis alles
+              Clear all
             </button>
           )}
         </div>
 
         {showIosHint && (
           <div className="mb-6 rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-4 text-slate-200">
-            <p className="font-semibold mb-1">Voeg toe aan beginscherm</p>
+            <p className="font-semibold mb-1">Add to home screen</p>
             <p className="text-sm text-slate-400">
-              Tik op <span className="font-medium text-white">Delen</span> →
-              <span className="font-medium text-white"> Zet op beginscherm</span>
+              Tap <span className="font-medium text-white">Share</span> →
+              <span className="font-medium text-white"> Add to Home Screen</span>
             </p>
           </div>
         )}
 
         {items.length === 0 && (
           <div className="mt-8 rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur p-10 text-center text-slate-400">
-            Nog geen resultaten opgeslagen.
+            No saved results yet.
           </div>
         )}
 
@@ -121,7 +121,7 @@ export default function DashboardPage() {
                     className="flex items-center gap-2 text-sm text-slate-200 hover:text-white"
                   >
                     <Copy size={16} />
-                    {copied === item.id ? "Gekopieerd" : "Kopieer"}
+                    {copied === item.id ? "Copied" : "Copy"}
                   </button>
                 </div>
               </div>

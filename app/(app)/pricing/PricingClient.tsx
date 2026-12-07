@@ -217,7 +217,7 @@ export default function PricingPage() {
           perks={[
             "Analyzer (basis)",
             "Alle tools in testfase (tijdelijk open)",
-            "Feedback modal (helpt ons beter maken)",
+            "Feedback modal (helps us improve)",
           ]}
         />
 
